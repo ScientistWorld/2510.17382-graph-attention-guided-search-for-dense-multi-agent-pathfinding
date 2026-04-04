@@ -2,36 +2,34 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analyzed and key components identified
+- LaGAT repository cloned into method/lagat_repo
+- Pretrained MAGAT+ checkpoints available (195.pt pretrained, 51.pt finetuned)
+- Grid config generator from LaGAT repo
+- POGEMA 1.3.0 for grid-based MAPF environment
+- Evaluation pipeline written (scripts/evaluate.sh)
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+(Results will be added after first evaluation run)
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run first GPU job to install dependencies and verify evaluation pipeline
+- Demonstrate MAGAT+ standalone achieves competitive success rates on dense maps
+- Compare with PIBT baseline
+- Implement LaCAM search with neural guidance
+- Run full comparison with LaCAM3
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- Complex dependency chain (PyTorch, PyTorch Geometric, POGEMA, etc.)
+- Need to verify LaGAT evaluation code imports correctly
+- C++ compilation for LaCAM may have issues
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- **Dataset**: Using POGEMA's grid environment instead of generating custom maps from scratch
+- **Scale**: Evaluating on 32 instances per setting instead of 3000+ (for faster iteration)
+- **Training**: Using pretrained checkpoint directly instead of training from scratch (200 epochs would take 100+ hours)
+- **LaCAM integration**: Full LaGAT (neural-guided LaCAM) not yet implemented — evaluating standalone MAGAT+ first

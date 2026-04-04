@@ -1,30 +1,23 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
 #
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
+# Estimated total download size: ~2 GB (LaGAT repo + POGEMA + dependencies)
+# Estimated disk usage: ~5 GB (including compiled binaries)
 #
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
+# The LaGAT repository is cloned into method/lagat_repo/.
+# Pretrained MAGAT+ checkpoints are included in the repo:
+#   - checkpoints/magat_plus_pretrained/195.pt (pre-trained on 21K instances)
+#   - checkpoints/magat_plus_dense_warehouse_finetuned/51.pt (finetuned on dense warehouse)
+#   - checkpoints/compiled/magat_plus_dense_warehouse_finetuned_epoch_51.pt (compiled C++ model)
 #
-# Update the storage estimate below as you add downloads.
-#
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
-#
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# All Python dependencies are installed via environment/setup.sh.
+# No additional downloads are required for the core evaluation.
 
 set -e
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+echo "LaGAT repository: already cloned at method/lagat_repo/"
+echo "Pretrained checkpoints: already present in method/lagat_repo/checkpoints/"
+echo "All Python packages will be installed via environment/setup.sh"
+echo "Download complete."

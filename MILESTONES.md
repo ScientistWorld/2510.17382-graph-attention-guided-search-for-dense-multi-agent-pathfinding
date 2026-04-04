@@ -15,16 +15,24 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-04-04 07:00] - none
+- Read paper thoroughly: LaGAT combines MAGAT+ neural policy with LaCAM search for dense MAPF
+- Paper key claims: LaGAT outperforms LaCAM3 on dense maps (normalized SoC ~1.5-2.0 vs ~2.2-2.5)
+- Cloned LaGAT repo (proroklab/lagat) into method/lagat_repo
+- Cloned POGEMA repo into method/pogema_repo
+- Wrote briefing files: problem.md, method.md, evaluation.md, overview.md
+- Set up environment: container.def (CUDA 12.1), setup.sh
+- Wrote evaluation pipeline: scripts/evaluate.sh, eval/evaluate_magat.py, eval/evaluate_baselines.py
+- Wrote scoring files: reference.json, TARGETS.md, CONSTRAINTS.md, DIRECTION.md
+- Pretrained MAGAT+ checkpoints available: 195.pt (pretrained), 51.pt (finetuned)
+- Submitted first GPU job to install dependencies and run evaluation
+
+### [2026-04-04 XX:XX] - method_runs
+- TODO: Verify MAGAT+ loads and runs on POGEMA
+
+### [2026-04-04 XX:XX] - core_claim
+- TODO: Demonstrate MAGAT+ with CS-PIBT outperforms PIBT baseline
 
 ## Stop Justification
 
 <!-- Do not edit this unless you decide to stop -->
-
-<!-- Write a brief explanation of WHY you are stopping at this milestone.
-     What blocked you to reach the next milestone and you decided to stop?
-     This is NOT a progress summary — the Progress Log above covers that.
-     Example: "Stopping at core_claim because the full dataset requires
-     proprietary access. Core claim validated on the public subset." -->
-
-<!-- ALWAYS fill in this section when you wrap up. NEVER remove this section. -->

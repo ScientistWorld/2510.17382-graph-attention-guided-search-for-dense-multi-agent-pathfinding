@@ -1,19 +1,57 @@
 #!/bin/bash
 # Install Python packages into the container overlay.
-#
-# This script is run by the system on the login node (which has internet)
-# inside the container with a persistent overlay. Changes persist across
-# job submissions without rebuilding the container.
-#
-# Put ALL pip installs here, NOT in container.def.
-# Only use container.def for the base Docker image and apt-get packages.
-#
-# IMPORTANT: Install into the SYSTEM Python, not a virtual environment.
-# The overlay may be recreated on container rebuilds — a venv inside
-# it will be lost and all subsequent jobs will fail.
-# Use: uv pip install --system <packages>
-# Do NOT create a venv (python -m venv, virtualenv, etc.).
+# Run by the system on the login node inside the container.
 
 set -e
 
-# uv pip install --system <packages>
+# PyTorch with CUDA 12.1 support
+uv pip install --system torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# PyTorch Geometric
+uv pip install --system torch_geometric pyg_lib torch_scatter torch_sparse torch_cluster torch_spline_conv -f https://pytorchgeometric.com/whl/torch-2.1.0+cu121.html
+
+# Core dependencies from LaGAT requirements
+uv pip install --system \
+    numpy \
+    pydantic \
+    pytest \
+    pandas \
+    tensorboard tensorboardx \
+    psutil threadpoolctl \
+    colorlog \
+    wandb \
+    pybind11 \
+    cppimport \
+    matplotlib seaborn \
+    tabulate \
+    protobuf \
+    typing-extensions \
+    importlib-metadata \
+    dask[distributed] \
+    loguru \
+    easydict \
+    Pillow \
+    scikit-image \
+    scikit-learn \
+    scipy
+
+# POGEMA and POGEMA Toolbox (provides LaCAM3 and other MAPF algorithms)
+uv pip install --system pogema==1.3.0 pogema-toolbox==0.1.0
+
+# Other packages needed by LaGAT evaluation
+uv pip install --system \
+    sample-factory==2.1.1 \
+    torchsummaryX \
+    gymnasium==0.28.1 \
+    pettingzoo==1.22.3
+
+# Install the LaGAT repo itself
+cd /home/user/method/lagat_repo
+uv pip install --system -e . 2>/dev/null || true
+cd /home/user
+
+# Build LaCAM C++ library (used by LaGAT/pogema-toolbox)
+cd /home/user/method/lagat_repo/lacam
+mkdir -p build && cd build
+cmake .. && make -j4
+cd /home/user

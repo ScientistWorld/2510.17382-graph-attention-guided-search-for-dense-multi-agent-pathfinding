@@ -1,3 +1,7 @@
+# Cloned repos — download via scripts/download.sh
+method/lagat_repo/
+method/pogema_repo/
+
 # Large files — do not commit
 checkpoints/
 *.pt

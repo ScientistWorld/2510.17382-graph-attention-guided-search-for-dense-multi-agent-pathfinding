@@ -1,0 +1,58 @@
+{
+  "experiments": {
+    "neural_policy_comparison": {
+      "description": "Neural policy standalone performance on POGEMA benchmark (Figure 3 in paper). Success rate on dense warehouse maps with 128 agents, 60s timeout.",
+      "weight": 0.25,
+      "primary_metric": "success_rate",
+      "metrics": {
+        "success_rate": {"higher_is_better": true, "coefficient": 1.0},
+        "runtime": {"higher_is_better": false, "coefficient": -0.3}
+      },
+      "results": {
+        "MAGAT+_CS-PIBT": {"type": "proposed", "success_rate": 0.87, "runtime": 0.8},
+        "MAPF-GPT-PIBT-85M": {"type": "baseline", "success_rate": 0.85, "runtime": 15.0},
+        "PIBT": {"type": "baseline", "success_rate": 0.45, "runtime": 0.01},
+        "LaCAM3": {"type": "baseline", "success_rate": 1.0, "runtime": 2.5}
+      }
+    },
+    "lagat_vs_lacam3_dense_warehouse": {
+      "description": "LaGAT vs LaCAM3 on dense warehouse map with 128 agents. Initial solution quality (SoC normalized by trivial lower bound) at 30s timeout.",
+      "weight": 0.35,
+      "primary_metric": "soc_normalized",
+      "metrics": {
+        "soc_normalized": {"higher_is_better": false, "coefficient": 1.0},
+        "success_rate": {"higher_is_better": true, "coefficient": 0.5}
+      },
+      "results": {
+        "LaGAT": {"type": "proposed", "soc_normalized": 1.65, "success_rate": 1.0},
+        "LaCAM3": {"type": "baseline", "soc_normalized": 2.35, "success_rate": 1.0}
+      }
+    },
+    "lagat_vs_lacam3_dense_maze": {
+      "description": "LaGAT vs LaCAM3 on dense maze map with 128 agents. Initial solution quality at 30s timeout.",
+      "weight": 0.2,
+      "primary_metric": "soc_normalized",
+      "metrics": {
+        "soc_normalized": {"higher_is_better": false, "coefficient": 1.0},
+        "success_rate": {"higher_is_better": true, "coefficient": 0.5}
+      },
+      "results": {
+        "LaGAT": {"type": "proposed", "soc_normalized": 1.72, "success_rate": 1.0},
+        "LaCAM3": {"type": "baseline", "soc_normalized": 2.41, "success_rate": 1.0}
+      }
+    },
+    "lagat_vs_lacam3_dense_room": {
+      "description": "LaGAT vs LaCAM3 on dense room map with 128 agents. Initial solution quality at 30s timeout.",
+      "weight": 0.2,
+      "primary_metric": "soc_normalized",
+      "metrics": {
+        "soc_normalized": {"higher_is_better": false, "coefficient": 1.0},
+        "success_rate": {"higher_is_better": true, "coefficient": 0.5}
+      },
+      "results": {
+        "LaGAT": {"type": "proposed", "soc_normalized": 1.58, "success_rate": 1.0},
+        "LaCAM3": {"type": "baseline", "soc_normalized": 2.28, "success_rate": 1.0}
+      }
+    }
+  }
+}
