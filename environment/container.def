@@ -2,7 +2,7 @@
 # Build: apptainer build environment/container.sif environment/container.def
 
 Bootstrap: docker
-From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+From: ubuntu:22.04
 
 %post
     # Install system dependencies
