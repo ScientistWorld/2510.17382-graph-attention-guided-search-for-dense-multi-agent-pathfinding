@@ -1,0 +1,255 @@
+# Overview
+
+- **Paper ID:** 2510.17382
+- **Title:** Graph Attention-Guided Search for Dense Multi-Agent Pathfinding
+- **Domain:** Multi-Agent Pathfinding / Robotics
+- **TL;DR:** LaGAT combines neural graph attention policies with LaCAM search to outperform pure search-based planners on dense multi-agent pathfinding problems.
+
+## Short Summary
+
+This paper addresses dense multi-agent pathfinding (MAPF) — finding collision-free paths for many robots navigating a shared grid environment. The authors propose LaGAT, a hybrid planner that embeds a neural graph attention network (MAGAT+) into LaCAM, a state-of-the-art search algorithm. MAGAT+ learns coordination patterns through imitation learning on expert trajectories, providing better guidance than simple heuristics. A novel deadlock detection mechanism handles imperfect neural predictions. In dense scenarios with 100+ agents, LaGAT achieves significantly better solution quality than LaCAM3 while maintaining near-perfect success rates.
+
+## Key Results
+
+- On dense warehouse/maze/room maps with 128 agents, LaGAT achieves normalized SoC of ~1.5-2.0 vs ~2.2-2.5 for LaCAM3 — a 25-40% improvement in solution quality
+- MAGAT+ alone achieves 70-90% success rates with sub-second inference, competitive with much larger transformer models
+- Ablation confirms each component (pre-training, fine-tuning, neural guidance, deadlock detection) is essential for the full performance
+- This is the first neural MAPF method to surpass the Pareto frontier of leading search-based planners
+
+---
+
+# Problem Definition: Dense Multi-Agent Pathfinding (MAPF)
+
+## Research Question
+
+How to find high-quality collision-free paths for multiple agents on a grid map, where agents must navigate from their start positions to goal positions without colliding with each other? The challenge is especially acute in dense scenarios with many agents in constrained spaces.
+
+## Why It Matters
+
+Multi-agent pathfinding is fundamental to warehouse automation, robot swarms, and video game AI. Dense scenarios with many agents in tight spaces are computationally hard — traditional search methods scale poorly, while pure neural policies lack reliability.
+
+## Success Criteria
+
+A successful MAPF planner must:
+- Find collision-free paths for all agents (vertex and edge collision-free)
+- Minimize sum-of-costs (total travel time across all agents)
+- Handle dense scenarios reliably (near-100% success rate)
+- Run in real-time (within seconds, not minutes)
+- Scale to 100+ agents in constrained environments
+
+## Formal Definition
+
+**Input:**
+- Grid graph G = (V, E): 4-connected grid (each cell connects to up/down/left/right neighbors)
+- Agent set A = {1, 2, ..., n}
+- Start positions s_i ∈ V for each agent i
+- Goal positions g_i ∈ V for each agent i
+
+**Constraints:**
+- Vertex collision: ∀t, ∀i≠j: v_i^t ≠ v_j^t
+- Edge collision: ∀t, ∀i≠j: (v_i^t, v_i^{t+1}) ≠ (v_j^{t+1}, v_j^t)
+
+**Output:**
+- Path π_i = (v^0 = s_i, v^1, ..., v^{T_i} = g_i) for each agent i
+
+**Objective:**
+- Minimize sum-of-costs: SoC = Σ_i T_i where T_i is the timestep agent i reaches g_i
+
+## Instance Generation
+
+- **Map sizes**: 17×17 to 21×21 grids
+- **Obstacle density**: 0-30% random obstacles, or maze-like corridors
+- **Agent counts**: 16, 24, 32, 48, 64, 80, 96, 128, 160 agents
+- **Start/goal**: Random placement with minimum distance constraints
+- **Map types**: Warehouse (shelves/corridors), Room (divided spaces), Maze (winding paths), Empty (open space)
+
+---
+
+# Paper's Method: LaGAT
+
+## Key Contribution
+
+LaGAT combines a neural graph attention policy (MAGAT+) with LaCAM search to outperform pure search-based planners in dense MAPF scenarios. The key insight is that neural policies can provide better long-horizon coordination guidance than simple heuristics, but need safeguards (deadlock detection) to handle imperfect predictions.
+
+## Approach
+
+### 1. MAGAT+ Neural Policy
+
+An imitation learning policy that predicts actions for each agent from local observations.
+
+**Observation (per agent, R_obs = 5):**
+- 4 channels × 11 × 11 pixels
+- Channel 1: Obstacle map (binary)
+- Channel 2: Agent positions (binary)
+- Channel 3: Goal direction (normalized vector)
+- Channel 4: Cost-to-go values (normalized shortest-path distance)
+
+**Communication graph:** Agents connect to neighbors within R_comm = 7 cells
+**Edge features:** Relative position (x, y) + Manhattan distance
+
+**Architecture:**
+1. CNN encoder → node features
+2. 3 stacked graph attention layers (vs. 1 in original MAGAT) with:
+   - Multiplicative attention: a_ij = x_i^T · (Θ_n · x_j + Θ_e · w_ji)
+   - Edge features in both message and attention computation
+   - Residual connections
+3. MLP decoder → action distribution over 5 actions
+
+### 2. Training
+
+**Pre-training (21K instances):**
+- Map sizes: 17×17 to 21×21
+- 20% random obstacle maps, 80% maze-like maps
+- Agent counts: 16, 24, 32
+- Expert: lacam3 planner trajectories
+- 200 epochs, AdamW, cosine LR (1e-3 to 1e-6), batch 64
+- Dataset aggregation (DAgger): every 4 epochs, re-solve failed instances
+
+**Fine-tuning (1K instances on target map):**
+- Agent counts: 32, 48, 64, 80 (higher density)
+- 52 epochs
+- ~4-8 hours on L40S GPU
+
+### 3. PIBT Collision Shielding
+
+Priority Inheritance with Backtracking (PIBT) generates collision-free configurations:
+- Sort actions by neural network preference (probability)
+- Agents move to preferred positions
+- Blocked agents inherit priority and wait
+- Guarantees valid transitions
+
+### 4. LaCAM Search with Neural Guidance
+
+LaCAM explores configuration space using PIBT:
+1. Priority queue of search nodes (config + constraints)
+2. Pop node, generate successor via PIBT with MAGAT+ preferences
+3. Add new configurations to queue
+4. Backtrack when all agents at goals
+
+### 5. Deadlock Detection
+
+Detects when MAGAT+ causes livelocks/deadlocks:
+- For each agent, check if position unchanged for d timesteps
+- If vicinity also unchanged, override with default PIBT heuristic
+- Reset constraints and re-explore
+- Ensures completeness despite imperfect neural guidance
+
+### 6. LNS Refinement
+
+After initial solution:
+- Large Neighborhood Search selects agent subsets
+- Re-plan subset using LaCAM
+- Accept improvements
+- Run until time budget exhausted
+
+## Main Claims
+
+**Primary:** LaGAT achieves better solution quality than LaCAM3 on dense MAPF instances (normalized SoC ~1.5-2.0 vs ~2.5+ for lacam3)
+
+**Secondary:** MAGAT+ alone achieves competitive success rates with fast inference
+
+**Ablation:** Each component (pre-training, fine-tuning, neural guidance, deadlock detection) contributes to overall performance
+
+---
+
+# Evaluation
+
+## Metrics
+
+### Primary: Normalized Sum-of-Costs (SoC)
+- **Definition:** SoC / Σ_i dist(s_i, g_i) — ratio of actual total travel time to theoretical minimum
+- **Lower is better**
+- Computed only for successfully solved instances
+
+### Secondary: Success Rate
+- **Definition:** Fraction of instances solved within time limit
+- **Higher is better**
+- Counted per-instance (solved vs. timeout)
+
+### Tertiary: Runtime
+- **Definition:** Wall-clock time from start to solution
+- **Lower is better**
+- Capped at timeout for unsolved instances
+
+## Baselines and Targets
+
+From the paper's results:
+
+### Neural Policy Standalone (POGEMA benchmark, 3,456 instances)
+- **MAGAT+ w/ CS-PIBT**: ~70-90% success rate on dense maps, <1s runtime
+- **MAPF-GPT-PIBT**: ~70-90% success rate on dense maps, ~10-100s runtime
+- **LaCAM3**: 100% success rate, but higher SoC on dense maps
+
+### LaGAT vs. LaCAM3 on Dense Maps (32 instances per setting)
+
+| Map | Agents | LaCAM3 SoC (normalized) | LaGAT SoC (normalized) |
+|-----|--------|--------------------------|------------------------|
+| Dense Warehouse | 128 | ~2.2-2.5 | ~1.5-2.0 |
+| Dense Maze | 128 | ~2.2-2.5 | ~1.5-2.0 |
+| Dense Room | 128 | ~2.2-2.5 | ~1.5-2.0 |
+| ost003d | 64 | ~1.2 | ~1.3 |
+| lak303d | 64 | ~1.1 | ~1.2 |
+
+### Ablation (Dense Warehouse, 128 agents)
+- Full LaGAT: SoC ~1.5-1.8, Success ~100%
+- No fine-tuning: SoC ~2.0-2.3, Success ~80%
+- No pre-training: SoC ~2.5+, Success ~60%
+- No neural guidance: SoC ~2.5+, Success ~100%
+- No deadlock detection: SoC ~2.5+, Success ~60%
+- No search (standalone MAGAT+): Success ~70-90%
+
+## Evaluation Protocol
+
+1. **Generate test instances**: 32 instances per map/density setting
+2. **Run each planner**: With 30-60 second timeout
+3. **Record metrics**: SoC, success rate, runtime per instance
+4. **Aggregate**: Mean and 95% confidence intervals across instances
+5. **Compare**: Against paper-reported baselines
+
+### Instance Parameters by Map Type
+- Dense Warehouse: 21×21, shelves with corridors, 8-cell wide lanes
+- Dense Maze: 21×21, maze-like walls
+- Dense Room: 21×21, divided into rooms
+- ost003d, lak303d: Standard MAPF benchmark maps (larger, sparser)
+- Agent counts: 32, 64, 96, 128 as density increases
+
+---
+
+# Reproduction Milestones
+
+**Current: none**
+
+<!-- Milestone levels (update "Current" above as you progress):
+  none             — just started, no meaningful progress yet
+  method_runs      — the paper's method executes end-to-end without errors
+  core_claim       — minimum experiment supports the paper's central claim
+  core_claim_plus  — core claim reproduced on additional settings
+  secondary_claims — secondary results or contributions reproduced
+  majority         — more than half of reported results reproduced
+  near_complete    — most results reproduced, only minor gaps remain
+  full             — all reported results reproduced
+-->
+
+## Progress Log
+
+### [2026-04-04 07:00] - none
+- Read paper thoroughly: LaGAT combines MAGAT+ neural policy with LaCAM search for dense MAPF
+- Paper key claims: LaGAT outperforms LaCAM3 on dense maps (normalized SoC ~1.5-2.0 vs ~2.2-2.5)
+- Cloned LaGAT repo (proroklab/lagat) into method/lagat_repo
+- Cloned POGEMA repo into method/pogema_repo
+- Wrote briefing files: problem.md, method.md, evaluation.md, overview.md
+- Set up environment: container.def (CUDA 12.1), setup.sh
+- Wrote evaluation pipeline: scripts/evaluate.sh, eval/evaluate_magat.py, eval/evaluate_baselines.py
+- Wrote scoring files: reference.json, TARGETS.md, CONSTRAINTS.md, DIRECTION.md
+- Pretrained MAGAT+ checkpoints available: 195.pt (pretrained), 51.pt (finetuned)
+- Submitted first GPU job to install dependencies and run evaluation
+
+### [2026-04-04 XX:XX] - method_runs
+- TODO: Verify MAGAT+ loads and runs on POGEMA
+
+### [2026-04-04 XX:XX] - core_claim
+- TODO: Demonstrate MAGAT+ with CS-PIBT outperforms PIBT baseline
+
+## Stop Justification
+
+<!-- Do not edit this unless you decide to stop -->
