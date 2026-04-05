@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "First GPU job: install packages and run MAGAT+ evaluation on POGEMA dense warehouse maps."
+notes: "GPU job: install packages and run MAGAT+ evaluation on POGEMA dense warehouse maps. Tests core claim: MAGAT+ with CS-PIBT vs PIBT baseline."

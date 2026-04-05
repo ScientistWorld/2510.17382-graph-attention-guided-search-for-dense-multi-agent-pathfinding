@@ -7,7 +7,7 @@ set -e
 # PyTorch with CUDA 12.1 support
 uv pip install --system torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 
-# PyTorch Geometric
+# PyTorch Geometric - use latest version compatible with PyTorch 2.x
 uv pip install --system torch_geometric pyg_lib torch_scatter torch_sparse torch_cluster torch_spline_conv -f https://pytorchgeometric.com/whl/torch-2.1.0+cu121.html
 
 # Core dependencies from LaGAT requirements
@@ -44,14 +44,3 @@ uv pip install --system \
     torchsummaryX \
     gymnasium==0.28.1 \
     pettingzoo==1.22.3
-
-# Install the LaGAT repo itself
-cd /home/user/method/lagat_repo
-uv pip install --system -e . 2>/dev/null || true
-cd /home/user
-
-# Build LaCAM C++ library (used by LaGAT/pogema-toolbox)
-cd /home/user/method/lagat_repo/lacam
-mkdir -p build && cd build
-cmake .. && make -j4
-cd /home/user

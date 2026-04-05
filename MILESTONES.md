@@ -25,12 +25,19 @@
 - Wrote evaluation pipeline: scripts/evaluate.sh, eval/evaluate_magat.py, eval/evaluate_baselines.py
 - Wrote scoring files: reference.json, TARGETS.md, CONSTRAINTS.md, DIRECTION.md
 - Pretrained MAGAT+ checkpoints available: 195.pt (pretrained), 51.pt (finetuned)
-- Submitted first GPU job to install dependencies and run evaluation
 
-### [2026-04-04 XX:XX] - method_runs
+### [2026-04-05 21:00] - none
+- Fixed evaluate.sh to use argparse with correct test_* prefixed args
+- Fixed environment/setup.sh to use PyTorch 2.1 with CUDA 12.1
+- Updated scoring/reference.json with accurate paper numbers
+- Simplified method.sh, baseline.sh, reproduce.sh to call evaluate.sh
+- Validated reference.json passes all checks
+- Submitting GPU job to run MAGAT+ evaluation
+
+### [YYYY-MM-DD HH:MM] - method_runs
 - TODO: Verify MAGAT+ loads and runs on POGEMA
 
-### [2026-04-04 XX:XX] - core_claim
+### [YYYY-MM-DD HH:MM] - core_claim
 - TODO: Demonstrate MAGAT+ with CS-PIBT outperforms PIBT baseline
 
 ## Stop Justification
