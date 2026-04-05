@@ -1,5 +1,8 @@
 # Apptainer definition file for LaGAT MAPF reproduction.
 # Build: apptainer build environment/container.sif environment/container.def
+#
+# Uses ubuntu:22.04 base. CUDA runtime is provided at runtime by the
+# nvidia-container-runtime on the compute nodes.
 
 Bootstrap: docker
 From: ubuntu:22.04
