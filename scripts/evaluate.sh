@@ -121,7 +121,7 @@ else:
         ckpt_path = pathlib.Path(args.checkpoints_dir) / 'best_low_val.pt'
 
 print(f"Loading checkpoint: {ckpt_path}")
-state_dict = torch.load(ckpt_path, map_location=device, weights_only=True)
+state_dict = torch.load(ckpt_path, map_location=device, weights_only=False)
 model.load_state_dict(state_dict)
 model = model.eval()
 model.in_simulation(True)

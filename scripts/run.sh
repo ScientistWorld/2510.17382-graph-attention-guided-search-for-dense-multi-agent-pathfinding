@@ -9,11 +9,8 @@ cd /home/user
 echo "=== Installing uv ==="
 pip install uv
 
-echo "=== Installing PyTorch with CUDA 12.1 ==="
-uv pip install --system torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121 2>&1 | tail -10
-
-echo "=== Installing PyTorch Geometric ==="
-uv pip install --system torch_geometric pyg_lib torch_scatter torch_sparse torch_cluster torch_spline_conv -f https://pytorchgeometric.com/whl/torch-2.1.0+cu121.html 2>&1 | tail -10
+echo "=== Installing PyTorch Geometric (PyTorch 1.13.1 already in base image) ==="
+uv pip install --system torch_geometric pyg_lib==0.3.1 torch_scatter==2.1.1 torch_sparse==0.6.17 torch_spline_conv==1.2.2 torch_cluster==1.6.1 -f https://pytorch-geometric.com/whl/torch-1.13.1+cu116.html 2>&1 | tail -10
 
 echo "=== Installing other dependencies ==="
 uv pip install --system numpy pydantic pytest pandas tensorboard tensorboardx psutil threadpoolctl colorlog wandb pybind11 cppimport matplotlib seaborn tabulate protobuf typing-extensions importlib-metadata dask loguru easydict Pillow scikit-image scikit-learn scipy 2>&1 | tail -10
