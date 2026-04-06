@@ -1,9 +1,7 @@
 # Apptainer definition file for LaGAT MAPF reproduction.
-# Based on the sample container.def provided by the system.
-#
 # Build: apptainer build environment/container.sif environment/container.def
 
-# --- CPU-only base ---
+# --- Base image: python:3.11-slim ---
 Bootstrap: docker
 From: python:3.11-slim
 
