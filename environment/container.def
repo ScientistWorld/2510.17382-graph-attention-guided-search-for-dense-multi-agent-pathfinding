@@ -1,7 +1,6 @@
 # Apptainer definition file for LaGAT MAPF reproduction.
 # Build: apptainer build environment/container.sif environment/container.def
 
-# --- Base image: python:3.11-slim ---
 Bootstrap: docker
 From: python:3.11-slim
 
@@ -10,6 +9,9 @@ From: python:3.11-slim
         tmux nano vim-tiny less curl wget git && \
     ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
     rm -rf /var/lib/apt/lists/*
+
+    # Install uv package manager
+    pip install --no-cache-dir uv
 
     mkdir -p /home/user
     chmod 755 /home/user
