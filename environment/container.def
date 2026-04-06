@@ -2,16 +2,13 @@
 # Build: apptainer build environment/container.sif environment/container.def
 
 Bootstrap: docker
-From: pytorch/pytorch:1.13.1-cuda11.6-cudnn8-devel
+From: python:3.11-slim
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
         tmux nano vim-tiny less curl wget git && \
     ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
     rm -rf /var/lib/apt/lists/*
-
-    # Install uv for fast package management
-    pip install --no-cache-dir uv
 
     mkdir -p /home/user
     chmod 755 /home/user
