@@ -1,22 +1,13 @@
 #!/bin/bash
 # Evaluation script — runs MAGAT+ and baseline evaluations on POGEMA MAPF benchmarks.
 # Produces scoring/scores.json with results.
+# Packages are installed by run.sh.
 
 set -e
 
 cd /home/user
 
 mkdir -p scoring
-
-echo "=== Installing packages ==="
-# Install LaGAT repo
-cd /home/user/method/lagat_repo
-pip install -e . 2>/dev/null || true
-
-# Install POGEMA repo
-cd /home/user/method/pogema_repo
-pip install -e . 2>/dev/null || true
-cd /home/user
 
 echo "=== Step 1: Evaluate MAGAT+ pretrained model with CS-PIBT ==="
 python3 << 'PYEOF'

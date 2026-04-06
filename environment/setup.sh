@@ -1,8 +1,11 @@
 #!/bin/bash
-# Install Python packages into the container overlay.
+# Install Python packages into the container.
 # Run by the system on the login node inside the container.
 
 set -e
+
+# Install uv first (needed for fast package management)
+pip install uv
 
 # PyTorch with CUDA 12.1 support
 uv pip install --system torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
