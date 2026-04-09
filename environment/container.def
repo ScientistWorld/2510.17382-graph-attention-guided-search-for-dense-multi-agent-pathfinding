@@ -21,6 +21,10 @@ From: debian:bookworm-slim
     mkdir -p /home/user
     chmod 755 /home/user
 
+    echo "=== Installing uv package manager ==="
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
+
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
