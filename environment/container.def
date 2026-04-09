@@ -1,9 +1,9 @@
 # Apptainer definition file for LaGAT MAPF evaluation.
-# Uses Amazon Linux 2023 base image from ECR public gallery.
+# Uses CentOS Stream 9 base image from Quay.io.
 # All Python packages are pre-installed in /home/user/venv on GPFS.
 
 Bootstrap: docker
-From: quay.io/centos/centos:stream9
+From: docker.io/library/debian:bookworm-slim
 
 %post
     set -e
