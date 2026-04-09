@@ -1,5 +1,5 @@
 # Apptainer definition file for LaGAT MAPF evaluation.
-# Uses the base python:3.11-slim image.
+# Uses debian:bookworm-slim base image.
 # All Python packages are pre-installed in /home/user/venv on GPFS.
 
 Bootstrap: docker
