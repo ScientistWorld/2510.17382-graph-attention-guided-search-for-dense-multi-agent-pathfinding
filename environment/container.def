@@ -3,7 +3,7 @@
 # All Python packages are pre-installed in /home/user/venv on GPFS.
 
 Bootstrap: docker
-From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
+From: debian:bookworm-slim
 
 %post
     set -e
