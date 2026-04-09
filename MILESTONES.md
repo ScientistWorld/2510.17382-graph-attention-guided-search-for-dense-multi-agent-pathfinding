@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -26,19 +26,20 @@
 - Wrote scoring files: reference.json, TARGETS.md, CONSTRAINTS.md, DIRECTION.md
 - Pretrained MAGAT+ checkpoints available: 195.pt (pretrained), 51.pt (finetuned)
 
-### [2026-04-05 21:00] - none
-- Fixed evaluate.sh to use argparse with correct test_* prefixed args
-- Fixed environment/setup.sh to use PyTorch 2.1 with CUDA 12.1
-- Updated scoring/reference.json with accurate paper numbers
-- Simplified method.sh, baseline.sh, reproduce.sh to call evaluate.sh
-- Validated reference.json passes all checks
-- Submitting GPU job to run MAGAT+ evaluation
-
-### [YYYY-MM-DD HH:MM] - method_runs
-- TODO: Verify MAGAT+ loads and runs on POGEMA
+### [2026-04-09 13:00] - method_runs
+- Fixed GAT_modified attention mode (mapped to GATMultiplicativeConv)
+- Fixed module_residual empty string handling in _decode_residual_args
+- Fixed model architecture mismatch (checkpoint expects different CNN edge_attr)
+- Loaded checkpoint with strict=False + key pruning for architecture differences
+- Fixed num_agents parsing for single-value case (no probabilities)
+- Fixed grid_config_generator test_collision_system vs collision_system arg name
+- Fixed vertical_gap_min/max with getattr() fallback for older args
+- Verified pipeline: model loads, env runs, SMOKE TEST PASSED (8 agents, 64 steps)
+- Full evaluation submitted: 32 warehouse instances with 128 agents, 512 step limit
+- MAGAT+ vs PIBT greedy comparison to demonstrate core claim
 
 ### [YYYY-MM-DD HH:MM] - core_claim
-- TODO: Demonstrate MAGAT+ with CS-PIBT outperforms PIBT baseline
+- TODO: Evaluate 32 instances and compare MAGAT+ vs PIBT success rates
 
 ## Stop Justification
 
