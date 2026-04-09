@@ -1,0 +1,16 @@
+Collecting gymnasium
+  Downloading gymnasium-1.2.3-py3-none-any.whl.metadata (10 kB)
+Collecting pettingzoo
+  Using cached pettingzoo-1.25.0-py3-none-any.whl.metadata (8.9 kB)
+Requirement already satisfied: numpy>=1.21.0 in ./venv/lib/python3.12/site-packages (from gymnasium) (2.4.3)
+Requirement already satisfied: cloudpickle>=1.2.0 in ./venv/lib/python3.12/site-packages (from gymnasium) (3.1.2)
+Requirement already satisfied: typing-extensions>=4.3.0 in ./venv/lib/python3.12/site-packages (from gymnasium) (4.15.0)
+Collecting farama-notifications>=0.0.1 (from gymnasium)
+  Using cached Farama_Notifications-0.0.4-py3-none-any.whl.metadata (558 bytes)
+Downloading gymnasium-1.2.3-py3-none-any.whl (952 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 952.1/952.1 kB 5.4 MB/s eta 0:00:00
+Downloading pettingzoo-1.25.0-py3-none-any.whl (852 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 852.5/852.5 kB 45.8 MB/s eta 0:00:00
+Downloading Farama_Notifications-0.0.4-py3-none-any.whl (2.5 kB)
+Installing collected packages: farama-notifications, gymnasium, pettingzoo
+Successfully installed farama-notifications-0.0.4 gymnasium-1.2.3 pettingzoo-1.25.0

@@ -1,0 +1,2 @@
+Obtaining file:///home/user/method/lagat_repo
+ERROR: file:///home/user/method/lagat_repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.

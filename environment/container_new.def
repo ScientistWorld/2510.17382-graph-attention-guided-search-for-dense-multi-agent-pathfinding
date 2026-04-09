@@ -1,0 +1,16 @@
+Bootstrap: docker
+From: ghcr.io/autonomousrv/pogema:cu118
+
+%post
+    echo "Using pre-built POGEMA image with CUDA 11.8"
+    apt-get update && apt-get install -y --no-install-recommends \
+        tmux nano vim-tiny less curl wget git && \
+    ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
+    rm -rf /var/lib/apt/lists/*
+
+    mkdir -p /home/user
+    chmod 755 /home/user
+
+%environment
+    export HOME=/home/user
+    export PYTHONUNBUFFERED=1

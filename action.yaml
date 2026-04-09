@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: none
-notes: "GPU job: install packages and run MAGAT+ evaluation on POGEMA dense warehouse maps. Tests core claim: MAGAT+ with CS-PIBT vs PIBT baseline."
+milestone: method_runs
+notes: "GPU job: evaluate MAGAT+ vs PIBT on dense warehouse maps (128 agents). Tests core claim: MAGAT+ with CS-PIBT outperforms PIBT baseline."
