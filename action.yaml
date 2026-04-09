@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "GPU job: evaluate MAGAT+ vs PIBT on dense warehouse maps (128 agents). Tests core claim: MAGAT+ with CS-PIBT outperforms PIBT baseline."
+notes: "GPU job: full evaluation of MAGAT+ vs PIBT on 32 dense warehouse instances (128 agents). Pipeline verified via smoke test."
