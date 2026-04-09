@@ -1,5 +1,4 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: method_runs
-notes: "GPU job: full evaluation of MAGAT+ vs PIBT on 32 dense warehouse instances (128 agents). Pipeline verified via smoke test."
+notes: "Stopped after 11 build failures due to persistent OCI registry errors (invalid character 's' after top-level value). Pipeline verified via smoke test. GPU job ready in scripts/run.sh."
+
