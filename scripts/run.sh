@@ -108,13 +108,12 @@ args = parser.parse_args([])
 args.checkpoints_dir = '/home/user/method/lagat_repo/checkpoints/magat_plus_pretrained'
 args.model_epoch_num = 195
 args.cnn_mode = 'ResNetLarge_withMLP'
-args.use_edge_attr_for_messages = 'positions'
 args.use_edge_attr = False
 args.use_edge_attr_for_messages = None
 args.num_gnn_layers = 3
 args.num_attention_heads = 1
 args.attention_mode = 'GAT_modified'
-args.edge_dim = 128
+args.edge_dim = None
 args.model_residuals = 'first'
 args.use_edge_weights = False
 args.collision_shielding = 'naive'
@@ -122,6 +121,18 @@ args.action_sampling = 'deterministic'
 args.lin_x_before_additional_data = False
 args.module_residual = ''
 args.edge_attr_processor = 'ResNetLarge_withMLP'
+# Additional data and graph generation args
+args.add_data_cost_to_go = False
+args.add_data_greedy_action = False
+args.add_data_num_previous_actions = None
+args.normalize_cost_to_go = False
+args.clamp_cost_to_go = None
+args.clamped_values_doubled = False
+args.comm_radius = 7
+args.num_neighbour_cutoff = None
+args.neighbour_cutoff_method = 'closest'
+args.distance_metric = 'euclidean'
+args.random_edge_probs = None
 
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 print(f"Device: {device}")
@@ -145,15 +156,24 @@ else:
 
 print(f"Loading checkpoint: {ckpt_path}")
 state_dict = torch.load(ckpt_path, map_location=device, weights_only=False)
-# Load with strict=False: edge_attr_cnn uses different arch (flatten-MLP vs ResNetLarge),
-# CNN conv1 expects 4 channels (additional data), GNN layers 1+2 have no residual
-missing, unexpected = set(), set()
 ckpt_sd = state_dict if isinstance(state_dict, dict) else state_dict.state_dict()
 # Copy layer-0 residual to layer-1 and layer-2 (they share the same res module)
 if 'gnn.graph_convs.0.gnn.res.weight' in ckpt_sd:
     res_0 = ckpt_sd['gnn.graph_convs.0.gnn.res.weight']
     ckpt_sd['gnn.graph_convs.1.gnn.res.weight'] = res_0.clone()
     ckpt_sd['gnn.graph_convs.2.gnn.res.weight'] = res_0.clone()
+# Remove keys that will cause strict=False mismatches:
+# - conv1 weight: checkpoint has 4 channels (additional data), model has 3 channels
+# - edge_attr_cnn keys: model doesn't use edge_attr so edge_attr_cnn is None
+# - unexpected keys from architecture differences
+_keys_to_remove = [k for k in ckpt_sd.keys() if (
+    k == 'cnn.resnet.conv1.weight' or
+    'edge_attr_cnn' in k or
+    ('gnn.graph_convs.1.gnn.res' in k and '0.gnn.res' not in k) or
+    ('gnn.graph_convs.2.gnn.res' in k and '0.gnn.res' not in k)
+)]
+for k in _keys_to_remove:
+    del ckpt_sd[k]
 model.load_state_dict(ckpt_sd, strict=False)
 model = model.eval()
 model.in_simulation(True)
@@ -219,8 +239,8 @@ def pibt_policy(observations, env):
         best_dist = abs(pos[0] - goal[0]) + abs(pos[1] - goal[1])
         for action_idx, move in enumerate(moves[:4]):
             new_pos = (pos[0] + move[0], pos[1] + move[1])
-            if (0 <= new_pos[0] < env.grid_config.map_width and
-                0 <= new_pos[1] < env.grid_config.map_height and
+            if (0 <= new_pos[0] < env.grid_config.size and
+                0 <= new_pos[1] < env.grid_config.size and
                 not env.grid.is_obstacle(new_pos[0], new_pos[1])):
                 dist = abs(new_pos[0] - goal[0]) + abs(new_pos[1] - goal[1])
                 if dist < best_dist:
