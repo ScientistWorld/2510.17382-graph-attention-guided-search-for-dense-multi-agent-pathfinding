@@ -3,7 +3,7 @@
 # All Python packages are pre-installed in /home/user/venv on GPFS.
 
 Bootstrap: docker
-From: docker.io/library/debian:stable
+From: docker.io/library/debian:stable-slim
 
 %post
     set -e
