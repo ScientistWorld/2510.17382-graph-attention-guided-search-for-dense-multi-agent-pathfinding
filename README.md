@@ -308,6 +308,10 @@ From the paper's results:
 - **Milestone**: `none` | **Status**: error
 - **Working time**: 17m | **GPU**: 0.0h
 
+### Iteration 1: MiniMax-M2.7
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 18m | **GPU**: 0.0h
+
 
 ---
 
