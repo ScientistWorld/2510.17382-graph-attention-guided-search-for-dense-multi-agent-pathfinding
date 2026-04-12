@@ -319,6 +319,5 @@ From the paper's results:
 
 **Current: none**
 
-## Progress Log
-
 ## Stop Justification
+- Completed at milestone `none`.
