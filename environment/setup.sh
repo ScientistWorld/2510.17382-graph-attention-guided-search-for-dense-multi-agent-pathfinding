@@ -9,9 +9,11 @@ cd /home/user
 echo "=== Installing PyTorch with CUDA 12.1 ==="
 uv pip install --system torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu121
 
+echo "=== Installing numpy (must be 2.0.x to work with torch 2.5.1) ==="
+uv pip install --system 'numpy>=2.0.0,<2.1.0'
+
 echo "=== Installing other dependencies ==="
 uv pip install --system \
-    'numpy>=1.19.2,<=1.26.4' \
     'pydantic>=1.8.2,<=1.9.1' \
     pytest \
     pandas \
@@ -31,8 +33,7 @@ uv pip install --system \
     Pillow \
     scikit-image \
     scikit-learn \
-    scipy \
-    gymnasium==0.28.1
+    scipy
 
 echo "=== Installing PyTorch Geometric ==="
 uv pip install --system torch_geometric pyg_lib torch_scatter torch_sparse torch_cluster torch_spline_conv -f https://pytorch-geometric.com/whl/torch-2.5.0+cu121.html
@@ -43,5 +44,5 @@ uv pip install --system \
     'https://files.pythonhosted.org/packages/82/7a/e7078d756af69cdb35cd617d95620296067242dc64aec144d803fed24e9a/pogema_toolbox-0.1.1-py3-none-any.whl' \
     --no-deps
 
-echo "=== Installing pettingzoo ==="
-uv pip install --system 'pettingzoo==1.24.3'
+echo "=== Installing pettingzoo and gymnasium ==="
+uv pip install --system 'pettingzoo==1.24.3' 'gymnasium==0.28.1'
