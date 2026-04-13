@@ -12,3 +12,5 @@ From: docker.io/library/debian:stable-slim
         libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
         libjpeg62-turbo
     echo "Container build complete."
+    # Suppress cleanup errors from system temp dirs (permission issues under fakeroot)
+    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* 2>/dev/null || true
