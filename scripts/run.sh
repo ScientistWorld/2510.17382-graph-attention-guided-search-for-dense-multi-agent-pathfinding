@@ -10,6 +10,10 @@ cd /home/user
 # Use venv Python 3.12 (bypasses overlay's broken Python 3.13)
 PYTHON="/home/user/venv/bin/python3.12"
 
+# Add CUDA lib paths so venv's Python can find libcudart, libnccl, etc.
+# The venv bundles its own nvidia packages and torch libs - add them to the linker path
+export LD_LIBRARY_PATH="/home/user/venv/lib/python3.12/site-packages/nvidia:/home/user/venv/lib/python3.12/site-packages/torch/lib:/usr/local/cuda/lib64:/usr/lib/x86_64-linux-gnu:/usr/lib:$LD_LIBRARY_PATH"
+
 # Ensure venv packages are in the path
 export PYTHONPATH="/home/user/venv/lib/python3.12/site-packages:/home/user/method/lagat_repo:/home/user/method/pogema_repo:$PYTHONPATH"
 

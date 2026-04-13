@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Job fix: overlay had broken PyTorch (Python 3.13) masking working venv. Changed run.sh to use /home/user/venv/bin/python3.12 directly, bypassing overlay's Python 3.13. Also fixed PYTHONPATH unbound variable in setup.sh."
+notes: "Root cause: torch C extension couldn't find CUDA/NCCL .so files (nvidia libs bundled in venv). Added LD_LIBRARY_PATH pointing to venv nvidia/, torch/lib/, and system CUDA paths. Previous fix used python3.12 directly to bypass overlay's broken Python 3.13."
