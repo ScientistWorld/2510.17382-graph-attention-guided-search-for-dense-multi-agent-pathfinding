@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Setup fix: ${PYTHONPATH:-} expansion failed with unbound variable under set -uo pipefail. Changed to ${PYTHONPATH:-} to provide empty default. Container build also fixed by removing rm cleanup lines."
+notes: "Job fix: overlay had broken PyTorch (Python 3.13) masking working venv. Changed run.sh to use /home/user/venv/bin/python3.12 directly, bypassing overlay's Python 3.13. Also fixed PYTHONPATH unbound variable in setup.sh."

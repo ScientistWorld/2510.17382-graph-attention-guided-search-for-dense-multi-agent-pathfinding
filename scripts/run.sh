@@ -7,15 +7,18 @@ set -e
 
 cd /home/user
 
+# Use venv Python 3.12 (bypasses overlay's broken Python 3.13)
+PYTHON="/home/user/venv/bin/python3.12"
+
 # Ensure venv packages are in the path
 export PYTHONPATH="/home/user/venv/lib/python3.12/site-packages:/home/user/method/lagat_repo:/home/user/method/pogema_repo:$PYTHONPATH"
 
 echo "=== GPU Availability Check ==="
-python3 -c "import torch; print(f'PyTorch: {torch.__version__}, CUDA: {torch.cuda.is_available()}, Device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\"}')"
+"$PYTHON" -c "import torch; print(f'PyTorch: {torch.__version__}, CUDA: {torch.cuda.is_available()}, Device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\"}')"
 
 echo ""
 echo "=== Step 1: Evaluate MAGAT+ pretrained model with CS-PIBT ==="
-python3 << 'PYEOF'
+"$PYTHON" << 'PYEOF'
 import sys
 import os
 import json
