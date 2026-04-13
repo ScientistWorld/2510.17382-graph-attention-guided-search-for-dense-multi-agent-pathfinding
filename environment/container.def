@@ -10,6 +10,5 @@ From: docker.io/library/debian:stable-slim
         curl git vim less nano tmux \
         gcc g++ make \
         libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
-        libjpeg62-turbo \
-        && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+        libjpeg62-turbo
     echo "Container build complete."
