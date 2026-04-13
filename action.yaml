@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Root cause: torch C extension couldn't find CUDA/NCCL .so files (nvidia libs bundled in venv). Added LD_LIBRARY_PATH pointing to venv nvidia/, torch/lib/, and system CUDA paths. Previous fix used python3.12 directly to bypass overlay's broken Python 3.13."
+notes: "Root cause: namespace collision - torch package had both _C/ directory (type stubs) AND _C.cpython-312 .so file. Python imported the directory instead of the .so. Fixed by renaming torch/_C/ to torch/_C_stubs/. Also added LD_LIBRARY_PATH for CUDA .so files."
