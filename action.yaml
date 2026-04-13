@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "GPU eval job: MAGAT+ on 32x128-agent dense warehouse + PIBT baseline. Container def simplified to bare debian, setup.sh minimal (only POGEMA wheels since venv is bind-mounted with all GPU packages)."
+notes: "Setup fix: ${PYTHONPATH:-} expansion failed with unbound variable under set -uo pipefail. Changed to ${PYTHONPATH:-} to provide empty default. Container build also fixed by removing rm cleanup lines."
