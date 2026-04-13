@@ -7,9 +7,13 @@ set -e
 
 cd /home/user
 
+# Set PYTHONPATH so system Python can find bind-mounted venv packages
+export PYTHONPATH="/home/user/venv/lib/python3.12/site-packages:$PYTHONPATH"
+
 echo "=== Verifying pre-installed packages ==="
 python3 -c "import torch; print(f'torch {torch.__version__}')" 2>/dev/null && echo "  torch: OK" || echo "  torch: MISSING"
 python3 -c "import numpy; print(f'numpy {numpy.__version__}')" 2>/dev/null && echo "  numpy: OK" || echo "  numpy: MISSING"
+python3 -c "import pogema; print(f'pogema {pogema.__version__}')" 2>/dev/null && echo "  pogema: OK" || echo "  pogema: MISSING"
 
 echo "=== Installing POGEMA wheels (binary packages) ==="
 python3 -m pip install --quiet --no-deps \

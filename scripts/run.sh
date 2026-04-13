@@ -7,8 +7,8 @@ set -e
 
 cd /home/user
 
-# Add repo paths
-export PYTHONPATH=/home/user/method/lagat_repo:/home/user/method/pogema_repo:$PYTHONPATH
+# Ensure venv packages are in the path
+export PYTHONPATH="/home/user/venv/lib/python3.12/site-packages:/home/user/method/lagat_repo:/home/user/method/pogema_repo:$PYTHONPATH"
 
 echo "=== GPU Availability Check ==="
 python3 -c "import torch; print(f'PyTorch: {torch.__version__}, CUDA: {torch.cuda.is_available()}, Device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\"}')"
