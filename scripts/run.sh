@@ -17,6 +17,23 @@ export LD_LIBRARY_PATH="/home/user/venv/lib/python3.12/site-packages/nvidia:/hom
 # Ensure venv packages are in the path
 export PYTHONPATH="/home/user/venv/lib/python3.12/site-packages:/home/user/method/lagat_repo:/home/user/method/pogema_repo:$PYTHONPATH"
 
+# Diagnose: check which torch package is loading
+echo "=== Diagnostic: torch package location ==="
+"$PYTHON" -c "
+import sys, os
+print('Python:', sys.executable)
+print('LD_LIBRARY_PATH:', os.environ.get('LD_LIBRARY_PATH',''))
+print('sys.path[:3]:', sys.path[:3])
+import torch
+print('torch.__file__:', torch.__file__)
+print('torch._C exists:', hasattr(torch, '_C'))
+try:
+    print('torch._C.__file__:', torch._C.__file__)
+except Exception as e:
+    print('torch._C error:', e)
+" 2>&1
+
+echo ""
 echo "=== GPU Availability Check ==="
 "$PYTHON" -c "import torch; print(f'PyTorch: {torch.__version__}, CUDA: {torch.cuda.is_available()}, Device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\"}')"
 

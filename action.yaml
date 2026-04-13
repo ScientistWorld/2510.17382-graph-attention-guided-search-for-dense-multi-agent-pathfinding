@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Root cause: namespace collision - torch package had both _C/ directory (type stubs) AND _C.cpython-312 .so file. Python imported the directory instead of the .so. Fixed by renaming torch/_C/ to torch/_C_stubs/. Also added LD_LIBRARY_PATH for CUDA .so files."
+notes: "Still failing with 'No module named torch._C' even after renaming _C/ dir. Added diagnostic step to run.sh to log which torch package is loading and what _C resolves to. Need to check if overlay shadowing is the cause on GPU nodes."
