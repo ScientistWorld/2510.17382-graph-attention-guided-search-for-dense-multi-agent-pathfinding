@@ -1,39 +1,24 @@
 #!/bin/bash
 # Job script for LaGAT MAPF evaluation.
-# Uses packages pre-installed by setup.sh in the container overlay.
-# /home/user is mounted from GPFS (gpfs).
+# Python 3.12 from python.org installed in container.def. Python packages
+# (torch, numpy, gymnasium, pogema) installed by setup.sh into
+# /home/user/container_pkgs (overlay writable layer), bypassing the overlay
+# shadow of /home/user/venv. /home/user is mounted from GPFS.
 
 set -e
 
 cd /home/user
 
-# Use venv Python 3.12 (bypasses overlay's broken Python 3.13)
-PYTHON="/home/user/venv/bin/python3.12"
+# Use Python 3.12 from python.org (installed in container.def)
+PYTHON="/usr/local/bin/python3.12"
 
-# Add CUDA lib paths so venv's Python can find libcudart, libnccl, etc.
-# The venv bundles its own nvidia packages and torch libs - add them to the linker path
-export LD_LIBRARY_PATH="/home/user/venv/lib/python3.12/site-packages/nvidia:/home/user/venv/lib/python3.12/site-packages/torch/lib:/usr/local/cuda/lib64:/usr/lib/x86_64-linux-gnu:/usr/lib:$LD_LIBRARY_PATH"
+# Packages are in /home/user/container_pkgs (overlay writable layer)
+# Venv packages (torch_geometric, pyg, etc.) are in /home/user/venv (shadowed by overlay but pyg/torch_sparse are ABI-compatible)
+export PYTHONPATH="/home/user/container_pkgs:/home/user/venv/lib/python3.12/site-packages:/home/user/method/lagat_repo:/home/user/method/pogema_repo:$PYTHONPATH"
 
-# Ensure venv packages are in the path
-export PYTHONPATH="/home/user/venv/lib/python3.12/site-packages:/home/user/method/lagat_repo:/home/user/method/pogema_repo:$PYTHONPATH"
+# CUDA lib paths for torch
+export LD_LIBRARY_PATH="/home/user/container_pkgs/nvidia:/home/user/container_pkgs/torch/lib:/usr/local/cuda/lib64:/usr/lib/x86_64-linux-gnu:/usr/lib:$LD_LIBRARY_PATH"
 
-# Diagnose: check which torch package is loading
-echo "=== Diagnostic: torch package location ==="
-"$PYTHON" -c "
-import sys, os
-print('Python:', sys.executable)
-print('LD_LIBRARY_PATH:', os.environ.get('LD_LIBRARY_PATH',''))
-print('sys.path[:3]:', sys.path[:3])
-import torch
-print('torch.__file__:', torch.__file__)
-print('torch._C exists:', hasattr(torch, '_C'))
-try:
-    print('torch._C.__file__:', torch._C.__file__)
-except Exception as e:
-    print('torch._C error:', e)
-" 2>&1
-
-echo ""
 echo "=== GPU Availability Check ==="
 "$PYTHON" -c "import torch; print(f'PyTorch: {torch.__version__}, CUDA: {torch.cuda.is_available()}, Device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else \"CPU\"}')"
 

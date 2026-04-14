@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: pending
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Still failing with 'No module named torch._C' even after renaming _C/ dir. Added diagnostic step to run.sh to log which torch package is loading and what _C resolves to. Need to check if overlay shadowing is the cause on GPU nodes."
+milestone: none
+notes: ""

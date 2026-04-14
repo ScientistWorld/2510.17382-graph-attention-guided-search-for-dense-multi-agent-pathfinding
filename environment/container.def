@@ -3,12 +3,24 @@ From: docker.io/library/debian:stable-slim
 
 %post
     set -e
-    echo "Installing system packages..."
+    # Minimal apt packages (clean cache after to free space)
     apt-get update -qq
     apt-get install -y -qq \
         python3 python3-pip python3-dev \
-        curl git vim less nano tmux \
+        curl wget \
         gcc g++ make \
         libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
         libjpeg62-turbo
+    rm -rf /var/cache/apt/archives/*.deb /var/lib/apt/lists/*
     echo "Container build complete."
+
+    # Download Python 3.12 from python.org (small, bypasses apt cache)
+    echo "=== Installing Python 3.12 ==="
+    cd /tmp
+    wget -q https://www.python.org/ftp/python/3.12.0/python-3.12.0-linux-x86_64-none-linux-gnu.tar.gz -O python.tar.gz
+    mkdir -p /opt/python3.12
+    tar -xzf python.tar.gz --strip-components=1 -C /opt/python3.12
+    ln -sf /opt/python3.12/bin/python3.12 /usr/local/bin/python3.12
+    ln -sf /opt/python3.12/bin/pip3 /usr/local/bin/pip3.12
+    rm -f python.tar.gz
+    echo "Python 3.12 installed."
