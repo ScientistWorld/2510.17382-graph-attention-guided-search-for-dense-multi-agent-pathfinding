@@ -1,20 +1,21 @@
 #!/bin/bash
 # Job script for LaGAT MAPF evaluation.
-# Python 3.12 from python.org installed in container.def. Python packages
-# (torch, numpy, gymnasium, pogema) installed by setup.sh into
-# /home/user/container_pkgs (overlay writable layer), bypassing the overlay
-# shadow of /home/user/venv. /home/user is mounted from GPFS.
+# Container: Debian stable slim with minimal packages.
+# Python packages (torch, numpy, gymnasium, pogema) installed by setup.sh into
+# /home/user/container_pkgs (overlay writable layer).
+# /home/user is mounted from GPFS (gpfs).
 
 set -e
 
 cd /home/user
 
-# Use Python 3.12 from python.org (installed in container.def)
-PYTHON="/usr/local/bin/python3.12"
+# Use system Python3 (Debian stable = 3.11)
+PYTHON="python3"
 
-# Packages are in /home/user/container_pkgs (overlay writable layer)
-# Venv packages (torch_geometric, pyg, etc.) are in /home/user/venv (shadowed by overlay but pyg/torch_sparse are ABI-compatible)
-export PYTHONPATH="/home/user/container_pkgs:/home/user/venv/lib/python3.12/site-packages:/home/user/method/lagat_repo:/home/user/method/pogema_repo:$PYTHONPATH"
+# Container-pkgs provides torch/numpy/gymnasium/pogema (installed by setup.sh)
+# Venv provides torch_geometric, pyg, etc. (ABI-compatible with cp311 torch)
+# Note: /home/user/venv is shadowed by overlay but its pyg/torch_sparse are cp312.
+export PYTHONPATH="/home/user/container_pkgs:/home/user/method/lagat_repo:/home/user/method/pogema_repo:$PYTHONPATH"
 
 # CUDA lib paths for torch
 export LD_LIBRARY_PATH="/home/user/container_pkgs/nvidia:/home/user/container_pkgs/torch/lib:/usr/local/cuda/lib64:/usr/lib/x86_64-linux-gnu:/usr/lib:$LD_LIBRARY_PATH"
