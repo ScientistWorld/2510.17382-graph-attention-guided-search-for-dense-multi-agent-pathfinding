@@ -1,10 +1,13 @@
 #!/bin/bash
-# Score the visible train and held-out test evaluation slices.
+# Compute-job entrypoint: run the compact LaGAT reproduction and score it.
 set -euo pipefail
 cd /home/user
 
-echo "=== Evaluate train slice ==="
+echo "=== Run LaGAT reproduction ==="
+bash /home/user/scripts/reproduce.sh
+
+echo "=== Score visible train slice ==="
 bash /home/user/scripts/evaluate_train.sh
 
-echo "=== Evaluate held-out test slice ==="
+echo "=== Score held-out test slice ==="
 bash /home/user/scripts/evaluate_test.sh

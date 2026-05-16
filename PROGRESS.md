@@ -6,6 +6,7 @@
 - The official LaGAT repository is vendored under `method/lagat_repo/`.
 - The active reproduction path now runs the full hybrid LaGAT C++/Torch solver via `method/run_lagat_experiment.py`, not only standalone MAGAT+.
 - `scripts/evaluate.sh` is method-agnostic: it reads `scoring/raw_lagat_results.json` and writes `scoring/scores.json` without importing `method/`.
+- `scripts/run.sh` now runs the end-to-end compact reproduction before scoring the visible train and held-out test slices.
 - `validate.py --compare` passes on the completed LaGAT-vs-LaCAM3 artifact.
 
 ## Results Achieved
@@ -29,6 +30,7 @@
 - `scripts/reproduce.sh` runs the method and evaluator end-to-end, and `scripts/evaluate.sh` can be rerun standalone on `scoring/raw_lagat_results.json`.
 - Continuation audit found the implementation and evaluator trustworthy: the runner uses the official LaGAT/LaCAM3 code path, and evaluation aggregates only the method-produced raw artifact.
 - The default reproduction path now explicitly uses the validated scored setting: 8 samples, 80 agents, 10 second planning limit, and 768 max episode steps.
+- The scoring contract is now aligned with the single official target in `TARGETS.md`: `reference.json`, `scores.json`, and `EXPERIMENTS.md` all center on `lagat_vs_lacam3_dense_warehouse` with benefit (`soc_normalized`) and reliability (`success_rate`) metrics.
 
 ## Deviations from Paper
 

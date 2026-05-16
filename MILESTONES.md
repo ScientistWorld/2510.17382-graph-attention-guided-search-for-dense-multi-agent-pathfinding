@@ -42,5 +42,10 @@
 - LaGAT solved 0/8 instances while LaCAM3 solved 8/8 under the 30 second planning limit, so the 96-agent artifact was kept as a failed exploratory probe rather than promoted to `scores.json`.
 - Retained the validated 80-agent result as the official scored artifact and final milestone evidence.
 
+### [2026-05-16 23:45] - core_claim_plus
+- Reconciled `reference.json` with the single official dense-warehouse target listed in `TARGETS.md` and `EXPERIMENTS.md`.
+- Restored `scripts/run.sh` as an end-to-end compute-job entrypoint that runs `scripts/reproduce.sh` before train/test scoring.
+- Revalidated the workspace with `python validate.py --compare`.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

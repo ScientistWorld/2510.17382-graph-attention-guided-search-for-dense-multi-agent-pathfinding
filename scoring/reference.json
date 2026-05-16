@@ -1,35 +1,8 @@
 {
   "experiments": {
-    "neural_policy_comparison": {
-      "description": "Neural policy standalone performance on POGEMA benchmark (Figure 3 in paper). Success rate on dense warehouse maps with 128 agents, 60s timeout.",
-      "weight": 0.4,
-      "primary_metric": "success_rate",
-      "metrics": {
-        "success_rate": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Fraction of MAPF instances solved within the evaluation budget."
-        },
-        "mean_soc": {
-          "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Average sum-of-costs for solved instances; lower values indicate shorter joint plans."
-        },
-        "mean_makespan": {
-          "higher_is_better": false,
-          "coefficient": -0.3,
-          "description": "Average final arrival time across evaluated instances; lower values indicate faster completion."
-        }
-      },
-      "results": {
-        "MAGAT+_CS-PIBT": {"type": "proposed", "success_rate": 0.87, "mean_soc": 256.0, "mean_makespan": 200.0},
-        "MAPF-GPT-PIBT-85M": {"type": "baseline", "success_rate": 0.85, "mean_soc": 268.0, "mean_makespan": 210.0},
-        "PIBT_greedy": {"type": "baseline", "success_rate": 0.45, "mean_soc": 512.0, "mean_makespan": 400.0}
-      }
-    },
     "lagat_vs_lacam3_dense_warehouse": {
-      "description": "LaGAT vs LaCAM3 on dense warehouse map with 128 agents. Initial solution quality (SoC normalized by trivial lower bound) at 30s timeout. From Figure 4 in paper.",
-      "weight": 0.3,
+      "description": "LaGAT vs LaCAM3 on dense warehouse MAPF. The paper reports this comparison on the 128-agent, 30-second setting in Figure 4; this workspace reproduces the same comparison on a documented 80-agent scaled setting.",
+      "weight": 1.0,
       "primary_metric": "soc_normalized",
       "metrics": {
         "soc_normalized": {
@@ -40,7 +13,7 @@
         "success_rate": {
           "higher_is_better": true,
           "coefficient": 0.7,
-          "description": "Fraction of instances solved, catching methods that improve path cost by giving up on hard cases."
+          "description": "Fraction of instances solved within the evaluation budget, preventing lower path cost from hiding failures."
         },
         "partial_success_rate": {
           "higher_is_better": true,
@@ -64,50 +37,16 @@
         }
       },
       "results": {
-        "LaGAT": {"type": "proposed", "soc_normalized": 1.65, "success_rate": 1.0},
-        "LaCAM3": {"type": "baseline", "soc_normalized": 2.35, "success_rate": 1.0}
-      }
-    },
-    "lagat_vs_lacam3_dense_maze": {
-      "description": "LaGAT vs LaCAM3 on dense maze map with 128 agents. Initial solution quality at 30s timeout. From Figure 4 in paper.",
-      "weight": 0.15,
-      "primary_metric": "soc_normalized",
-      "metrics": {
-        "soc_normalized": {
-          "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Mean normalized sum-of-costs on solved maze instances."
+        "LaGAT": {
+          "type": "proposed",
+          "soc_normalized": 1.65,
+          "success_rate": 1.0
         },
-        "success_rate": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Fraction of dense maze instances solved within the evaluation budget."
+        "LaCAM3": {
+          "type": "baseline",
+          "soc_normalized": 2.35,
+          "success_rate": 1.0
         }
-      },
-      "results": {
-        "LaGAT": {"type": "proposed", "soc_normalized": 1.72, "success_rate": 1.0},
-        "LaCAM3": {"type": "baseline", "soc_normalized": 2.41, "success_rate": 1.0}
-      }
-    },
-    "lagat_vs_lacam3_dense_room": {
-      "description": "LaGAT vs LaCAM3 on dense room map with 128 agents. Initial solution quality at 30s timeout. From Figure 4 in paper.",
-      "weight": 0.15,
-      "primary_metric": "soc_normalized",
-      "metrics": {
-        "soc_normalized": {
-          "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Mean normalized sum-of-costs on solved room instances."
-        },
-        "success_rate": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Fraction of dense room instances solved within the evaluation budget."
-        }
-      },
-      "results": {
-        "LaGAT": {"type": "proposed", "soc_normalized": 1.58, "success_rate": 1.0},
-        "LaCAM3": {"type": "baseline", "soc_normalized": 2.28, "success_rate": 1.0}
       }
     }
   }

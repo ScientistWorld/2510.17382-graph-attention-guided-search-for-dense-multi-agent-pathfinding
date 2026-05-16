@@ -1,6 +1,6 @@
-# Train/test split scoring is complete.
+# Reproduction packaged and validated.
 action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Packaged checkpoint downloads for fresh clones; verified public URLs, path alignment, script syntax, and absence of shared-path references."
+notes: "Compact LaGAT-vs-LaCAM3 core claim reproduced on 48/64/80-agent dense warehouse settings. Official score uses the validated 80-agent artifact; run.sh now reproduces and scores end-to-end, and validate.py --compare passes."

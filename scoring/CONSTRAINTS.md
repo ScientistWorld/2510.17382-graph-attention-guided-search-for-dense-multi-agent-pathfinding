@@ -7,9 +7,9 @@
 - Report both `soc_normalized` and `success_rate`.
 - Do not score wall-clock runtime as an optimization target.
 
-## Method Family
+## Task Constraints
 
-Future work must remain in the hybrid MAPF search setting: a collision-free MAPF planner using learned guidance inside search or configuration generation. Improvements should not come from changing the task, loosening collision constraints, reducing the number of agents, or using a different easier map generator for the same experiment name.
+Future work must solve the same collision-free MAPF task under the same generated instances, agent count, timeout, and episode horizon for a given experiment name. Improvements should not come from changing the task, loosening vertex or edge collision constraints, reducing the number of agents, using a different easier map generator, extending the planning budget, or selectively dropping hard instances.
 
 ## Output Contract
 
