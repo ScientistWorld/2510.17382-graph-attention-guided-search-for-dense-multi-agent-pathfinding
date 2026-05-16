@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Difficulty-stratified even/odd split over 8 dense-warehouse instances; 12 train metric values and 12 test metric values. LaGAT train/test normalized SoC 2.682/2.750 vs LaCAM3 4.035/4.680; reliability metrics saturated at 1.0 on this viable 80-agent artifact."
+notes: "Packaged checkpoint downloads for fresh clones; verified public URLs, path alignment, script syntax, and absence of shared-path references."
