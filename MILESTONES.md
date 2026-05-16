@@ -13,3 +13,8 @@
 - Audited the previous submission logs and found the run failed during PyTorch setup/import before any LaGAT evaluation executed.
 - Updated the container base to Python 3.11 and constrained NumPy below 2 to match the LaGAT/Pogema dependency stack.
 - Resubmitting the same compact full-method experiment; milestone remains `method_runs` until the job writes real LaGAT-vs-LaCAM3 scores.
+
+### [2026-05-16 23:35] - method_runs
+- Reviewed job `a46f084f-240`: PyTorch installed successfully and the job reached LaGAT's C++ build, but CMake failed because the CUDA-enabled PyTorch wheel requires CUDA toolkit discovery.
+- Switched setup to the CPU PyTorch wheel and made LaGAT remove stale build directories before reconfiguring CMake.
+- Resubmitting the full-method compact experiment; milestone remains `method_runs` until evaluation artifacts are written.

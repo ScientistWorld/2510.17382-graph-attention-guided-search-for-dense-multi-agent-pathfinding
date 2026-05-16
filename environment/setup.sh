@@ -3,9 +3,9 @@
 set -euo pipefail
 cd /home/user
 
-echo "=== Installing PyTorch 2.5.1 (CUDA 12.1) ==="
+echo "=== Installing PyTorch 2.5.1 (CPU) ==="
 uv pip install --system \
-    'torch==2.5.1' --index-url 'https://download.pytorch.org/whl/cu121' \
+    'torch==2.5.1' --index-url 'https://download.pytorch.org/whl/cpu' \
     2>&1 | tail -20
 
 echo "=== Installing MAPF Python dependencies ==="

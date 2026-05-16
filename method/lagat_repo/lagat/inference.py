@@ -9,12 +9,15 @@ from pogema import GridConfig
 
 import os
 import subprocess
+import shutil
 
 lib_path = os.path.join(os.path.dirname(__file__), "build", "liblagat.so")
 lib_path = pathlib.Path(lib_path)
-lib_path.parent.mkdir(parents=True, exist_ok=True)
 
 if not os.path.exists(lib_path):
+    if lib_path.parent.exists():
+        shutil.rmtree(lib_path.parent)
+    lib_path.parent.mkdir(parents=True, exist_ok=True)
     calling_script_dir = os.path.dirname(lib_path.parent)
     try:
         import torch
