@@ -1,6 +1,6 @@
 #!/bin/bash
-# Compute job: probe the paper's 128-agent dense warehouse scale beyond the
-# official scored 80-agent core-claim-plus artifact.
+# Compute job: probe a denser 96-agent warehouse setting with the paper's
+# 30 second planning limit, after 128-agent CPU-only inference timed out.
 set -euo pipefail
 cd /home/user
 
@@ -12,20 +12,20 @@ print("cuda_available", torch.cuda.is_available())
 print("device", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu")
 PY
 
-echo "=== Run LaGAT vs LaCAM3 dense-warehouse experiment: 128 agents ==="
+echo "=== Run LaGAT vs LaCAM3 dense-warehouse experiment: 96 agents ==="
 bash /home/user/scripts/method.sh \
-  --output /home/user/scoring/raw_lagat_results_128_agents_4096.json \
+  --output /home/user/scoring/raw_lagat_results_96_agents.json \
   --num-samples 8 \
-  --num-agents 128 \
+  --num-agents 96 \
   --time-limit 30 \
-  --max-episode-steps 4096
+  --max-episode-steps 1024
 
-echo "=== Summarize exploratory 128-agent artifact ==="
+echo "=== Summarize exploratory 96-agent artifact ==="
 python3 - <<'PY'
 import json
 from pathlib import Path
 
-raw = json.loads(Path("/home/user/scoring/raw_lagat_results_128_agents_4096.json").read_text())
+raw = json.loads(Path("/home/user/scoring/raw_lagat_results_96_agents.json").read_text())
 for method, payload in raw["methods"].items():
     summary = payload["summary"]
     print(

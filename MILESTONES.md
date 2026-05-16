@@ -32,5 +32,10 @@
 - Kept the validated 80-agent artifact as the official score and recorded the 128-agent/1024-step run as a failed exploratory probe.
 - Prepared a corrected 128-agent follow-up with the 4096-step horizon used in the official repository's dense-warehouse evaluation command.
 
+### [2026-05-16 23:18] - core_claim_plus
+- Reviewed completed job `25b2334e-964`; the 128-agent run with the official 4096-step horizon still did not support the claim under CPU-only inference.
+- Kept the validated 80-agent artifact as the official score.
+- Prepared a 96-agent, 30-second follow-up to probe a denser setting that is less likely to be dominated by CPU inference timeouts.
+
 ## Stop Justification
 - Work is continuing beyond `core_claim`; no stop signal yet.

@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: core_claim_plus
-notes: "Recorded failed 128-agent/1024-step probe without promoting it; submit CPU test job retrying 128 agents with the paper repository's 4096-step horizon and 30s planning limit."
+notes: "Recorded failed 128-agent/4096-step probe without promoting it; submit CPU test job for a 96-agent dense warehouse comparison with the paper's 30s planning limit."
