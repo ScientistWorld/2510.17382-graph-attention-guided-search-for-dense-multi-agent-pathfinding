@@ -1,6 +1,9 @@
 #!/bin/bash
-# Run the paper's method (MAGAT+ with CS-PIBT).
-# Just calls evaluate.sh which runs both MAGAT+ and baselines.
-set -e
+# Run the paper method: LaGAT search guided by the finetuned MAGAT+ model.
+set -euo pipefail
 cd /home/user
-bash /home/user/scripts/evaluate.sh
+
+export PYTHONPATH="/home/user/method/lagat_repo:/home/user/method/pogema_repo:${PYTHONPATH:-}"
+export WANDB_MODE=disabled
+
+python3 /home/user/method/run_lagat_experiment.py "$@"

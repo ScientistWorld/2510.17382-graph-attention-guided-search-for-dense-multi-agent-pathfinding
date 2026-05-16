@@ -16,11 +16,16 @@ lib_path.parent.mkdir(parents=True, exist_ok=True)
 
 if not os.path.exists(lib_path):
     calling_script_dir = os.path.dirname(lib_path.parent)
+    try:
+        import torch
+
+        torch_dir = os.path.join(torch.utils.cmake_prefix_path, "Torch")
+    except Exception:
+        torch_dir = os.environ.get("Torch_DIR", "/workspace/libtorch")
     cmake_cmd = [
         "cmake",
-        "-DCMAKE_BUILD_TYPE=Debug" "-DCAFFE2_USE_CUDNN=True",
-        "-DCMAKE_C_COMPILER=/usr/bin/gcc-11",
-        "-DCMAKE_CXX_COMPILER=/usr/bin/g++-11",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCAFFE2_USE_CUDNN=False",
         "-B",
         "build",
     ]
@@ -31,7 +36,7 @@ if not os.path.exists(lib_path):
         "-j4",
     ]
     cmd_env = os.environ.copy()
-    cmd_env["Torch_DIR"] = "/workspace/libtorch"
+    cmd_env["Torch_DIR"] = torch_dir
 
     subprocess.run(cmake_cmd, check=True, cwd=calling_script_dir, env=cmd_env)
     subprocess.run(make_cmd, check=True, cwd=calling_script_dir, env=cmd_env)

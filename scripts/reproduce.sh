@@ -1,6 +1,7 @@
 #!/bin/bash
-# End-to-end reproduction script for LaGAT.
-# Run this inside the container after data/models are downloaded.
-set -e
+# End-to-end compact reproduction of the LaGAT core claim.
+set -euo pipefail
 cd /home/user
+
+bash /home/user/scripts/method.sh "$@"
 bash /home/user/scripts/evaluate.sh

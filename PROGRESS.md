@@ -2,35 +2,31 @@
 
 ## What Works
 
-- Paper analyzed and key components identified
-- LaGAT repository cloned into method/lagat_repo
-- Pretrained MAGAT+ checkpoints available (195.pt pretrained, 51.pt finetuned)
-- Grid config generator from LaGAT repo for POGEMA-based MAPF environment
-- Evaluation pipeline written (scripts/evaluate.sh)
-- reference.json validated - passes all checks
-- Environment setup (container.def + setup.sh) for PyTorch 2.1 + CUDA 12.1
+- Paper analyzed: the core claim is LaGAT search with MAGAT+ guidance and deadlock detection improves dense MAPF solution quality over LaCAM3.
+- The official LaGAT repository is vendored under `method/lagat_repo/`.
+- The active reproduction path now runs the full hybrid LaGAT C++/Torch solver via `method/run_lagat_experiment.py`, not only standalone MAGAT+.
+- `scripts/evaluate.sh` is method-agnostic: it reads `scoring/raw_lagat_results.json` and writes `scoring/scores.json` without importing `method/`.
+- `validate.py --compare` passes on a dummy LaGAT artifact, confirming the score schema and separation rules.
 
-## Results
+## Results Achieved
 
-(Results will be added after GPU job completes)
+- Previous recorded scores were from a failed standalone MAGAT+ run and do not support the paper's core claim.
+- A new compute job is prepared to run `LaGAT` versus `LaCAM3` on the same compact dense warehouse instances.
 
-## Remaining
+## Current Job Plan
 
-- Run GPU job to test MAGAT+ evaluation pipeline
-- Demonstrate MAGAT+ with CS-PIBT achieves competitive success rates on dense maps
-- Compare with PIBT baseline
-- If time permits: Implement full LaGAT (neural-guided LaCAM search)
-
-## Issues
-
-- Previous GPU job may have failed due to package version issues
-- PyTorch Geometric compatibility with PyTorch 2.11
-- The eval/evaluate_magat.py has bugs (uses non-test args with testing=True)
-- Full LaGAT requires C++ compilation of the LaCAM model
+- Run 4 dense warehouse instances with 64 agents, 5 second planner limit, and 512 step horizon.
+- Score `soc_normalized` and `success_rate` for `LaGAT` and `LaCAM3`.
+- Validate `scoring/scores.json` against `scoring/reference.json`.
 
 ## Deviations from Paper
 
-- **Dataset**: Using POGEMA's grid environment instead of generating custom maps from scratch (but same warehouse map parameters)
-- **Scale**: Evaluating on 32 instances per setting instead of 3000+ (for faster iteration)
-- **Training**: Using pretrained checkpoint directly instead of training from scratch (200 epochs would take 100+ hours)
-- **LaCAM integration**: Full LaGAT (neural-guided LaCAM) not yet implemented — evaluating standalone MAGAT+ first, which is the core neural component
+- The core job uses 64 agents and 4 instances instead of the paper's 128 agents and 32 instances to smoke-test the full method within budget.
+- The time limit is 5 seconds instead of 30 seconds for the first full-method run.
+- The provided finetuned dense-warehouse TorchScript checkpoint is used instead of retraining MAGAT+ for 52 epochs.
+
+## Remaining
+
+- Inspect job results after completion.
+- If the full method runs and LaGAT improves normalized SoC while preserving success, update `MILESTONES.md` to `core_claim`.
+- If the job fails, fix container/C++/Torch integration and resubmit.

@@ -1,6 +1,7 @@
 #!/bin/bash
-# Run baseline MAPF planners (PIBT greedy).
-# Just calls evaluate.sh which runs both MAGAT+ and baselines.
-set -e
+# Baseline is run alongside LaGAT in the compact method experiment.
+set -euo pipefail
 cd /home/user
+
+bash /home/user/scripts/method.sh "$@"
 bash /home/user/scripts/evaluate.sh
