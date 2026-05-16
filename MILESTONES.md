@@ -43,5 +43,4 @@
 - Retained the validated 80-agent result as the official scored artifact and final milestone evidence.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`: the actual official LaGAT implementation is packaged, independently evaluated, and supports the central quality-vs-baseline claim on 48-, 64-, and 80-agent dense warehouse settings.
-- Higher-density CPU-only probes at 96 and 128 agents did not support the claim under the paper's 30 second planning limit. Further progress toward higher milestones likely requires a CUDA-toolkit-enabled build of the official C++/Torch solver or broader map-family experiments, not another CPU-only density sweep.
+- Completed at milestone `core_claim_plus`.

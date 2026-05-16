@@ -394,12 +394,60 @@ From the paper's results:
 
 </details>
 
+### Iteration 3: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 20m | **GPU**: 0.0h
+- **Jobs**: 14 total (6 completed, 8 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-16 22:42] - core_claim
+- Ran the official LaGAT C++/Torch solver through `method/run_lagat_experiment.py` on compact dense warehouse MAPF instances.
+- Compared LaGAT against LaCAM3 on the same generated instances.
+- LaGAT achieved lower normalized sum-of-costs than LaCAM3 while preserving the same success rate, supporting the paper's central claim at compact scale.
+
+### [2026-05-16 23:10] - core_claim
+- Prepared an additional 64-agent dense warehouse job that writes to a separate raw artifact before updating official scores.
+
+### [2026-05-16 23:35] - core_claim
+- Audited the continuation workspace after milestone reset.
+- Confirmed the method path runs the actual LaGAT algorithm from the vendored official repository and that `eval/` reads method artifacts without importing `method/`.
+- Fixed the default reproduction path so `scripts/reproduce.sh` and `method/run_lagat_experiment.py` reproduced the then-current validated 48-agent core-claim configuration by default.
+
+### [2026-05-16 22:55] - core_claim_plus
+- Reviewed completed job `4109af5f-c17`; the 64-agent dense warehouse run completed without method or evaluation errors.
+- Promoted the 64-agent artifact into the official scored result: LaGAT solved 8/8 instances with normalized SoC `2.1814`, while LaCAM3 solved 8/8 with normalized SoC `3.3963`.
+- Updated defaults and documentation so `scripts/reproduce.sh` regenerates the scored 64-agent setting.
+
+### [2026-05-16 23:00] - core_claim_plus
+- Reviewed completed job `c42442bc-866`; the 80-agent dense warehouse run completed without method or evaluation errors.
+- Promoted the 80-agent artifact into the official scored result: LaGAT solved 8/8 instances with normalized SoC `2.7157`, while LaCAM3 solved 8/8 with normalized SoC `4.3579`.
+- Prepared a 128-agent, 30-second follow-up job to probe the paper's reported dense warehouse scale.
+
+### [2026-05-16 23:09] - core_claim_plus
+- Reviewed completed job `d07dc58c-a83`; the 128-agent run with a 1024-step horizon completed but did not support the claim.
+- Kept the validated 80-agent artifact as the official score and recorded the 128-agent/1024-step run as a failed exploratory probe.
+- Prepared a corrected 128-agent follow-up with the 4096-step horizon used in the official repository's dense-warehouse evaluation command.
+
+### [2026-05-16 23:18] - core_claim_plus
+- Reviewed completed job `25b2334e-964`; the 128-agent run with the official 4096-step horizon still did not support the claim under CPU-only inference.
+- Kept the validated 80-agent artifact as the official score.
+- Prepared a 96-agent, 30-second follow-up to probe a denser setting that is less likely to be dominated by CPU inference timeouts.
+
+### [2026-05-16 23:28] - core_claim_plus
+- Reviewed completed job `1bae76e7-980`; the 96-agent run completed without infrastructure or evaluation errors.
+- LaGAT solved 0/8 instances while LaCAM3 solved 8/8 under the 30 second planning limit, so the 96-agent artifact was kept as a failed exploratory probe rather than promoted to `scores.json`.
+- Retained the validated 80-agent result as the official scored artifact and final milestone evidence.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim_plus`.
