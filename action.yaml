@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Compact LaGAT-vs-LaCAM3 core claim reproduced on 48/64/80-agent dense warehouse settings. Official score uses the validated 80-agent artifact; run.sh now reproduces and scores end-to-end, and validate.py --compare passes."
+notes: "Final verification passed: method-agnostic docs cleaned, download URLs verified, evaluate.sh and validate.py --compare pass, and milestone remains core_claim_plus."

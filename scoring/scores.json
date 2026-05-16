@@ -1,7 +1,7 @@
 {
   "experiments": {
     "lagat_vs_lacam3_dense_warehouse": {
-      "description": "Compact dense-warehouse MAPF reproduction: LaGAT search with finetuned MAGAT+ guidance and deadlock detection versus LaCAM3 initial solution.",
+      "description": "Compact dense-warehouse MAPF comparison: evaluate path quality and solve reliability for each method in the raw artifact.",
       "results": {
         "LaGAT": {
           "success_rate": 1.0,

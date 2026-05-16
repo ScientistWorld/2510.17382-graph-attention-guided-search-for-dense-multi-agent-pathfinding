@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aggregate method-produced LaGAT artifacts into scoring/scores.json."""
+"""Aggregate method-produced MAPF artifacts into scoring/scores.json."""
 
 from __future__ import annotations
 
@@ -35,9 +35,9 @@ def main() -> None:
         "experiments": {
             "lagat_vs_lacam3_dense_warehouse": {
                 "description": (
-                    "Compact dense-warehouse MAPF reproduction: LaGAT search "
-                    "with finetuned MAGAT+ guidance and deadlock detection "
-                    "versus LaCAM3 initial solution."
+                    "Compact dense-warehouse MAPF comparison: evaluate path "
+                    "quality and solve reliability for each method in the raw "
+                    "artifact."
                 ),
                 "results": results,
             }

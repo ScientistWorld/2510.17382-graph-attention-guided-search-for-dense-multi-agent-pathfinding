@@ -1,34 +1,22 @@
 # Research Direction
 
 ## Research Problem
-This paper demonstrates that neural graph attention policies can be integrated into classical search algorithms (LaCAM) to achieve better solution quality than pure search-based methods in dense multi-agent pathfinding scenarios. The core question is: how can we leverage learned coordination patterns to improve planning quality?
 
-## Core Contribution
-The paper's novelty is the combination of:
-1. MAGAT+ — a graph attention network that learns coordination from expert trajectories
-2. LaCAM search — which explores configuration space systematically
-3. Deadlock detection — to handle imperfect neural guidance
+Improve dense multi-agent pathfinding on grid maps: find collision-free paths for many agents in constrained layouts while keeping the total path cost low and the solve rate high.
 
-The scientist should work on improving this integration. Key aspects:
-- Better neural policies for coordination
-- Better integration strategies between neural guidance and search
-- Better mechanisms for handling failures
+## Allowed Direction
 
-## Approach Scope
-The scientist may:
-- Improve the MAGAT+ training pipeline (loss, curriculum, data augmentation)
-- Modify the GNN architecture within the GAT family (attention mechanisms, message passing)
-- Improve the collision shielding strategy
-- Improve the search integration (different guidance mechanisms, constraint handling)
-- Add new components to handle specific failure modes
+Future agents should work within the MAPF planning problem and compete on the fixed dense-warehouse evaluation contract. Valid improvements include better path selection, better conflict handling, better use of instance structure, improved learning-based guidance, better search prioritization, or other planner changes that preserve the same input/output task and constraints.
 
-The scientist may NOT:
-- Replace the graph attention architecture with a fundamentally different approach (e.g., pure Transformer, LSTM)
-- Use external pre-trained models not trained on MAPF data
-- Bypass the search integration (pure neural policy is the baseline)
+## Out of Scope
 
-## Out of Bounds
-- Replacing MAGAT+ with a large language model or visual transformer
-- Using a pre-trained policy from a different domain
-- Swapping LaCAM search for a fundamentally different planner (A*, CBS)
-- Ensemble methods combining fundamentally different paradigms
+- Changing the map generator, seed set, agent count, timeout, or episode horizon for the existing experiment name.
+- Relaxing vertex or edge collision constraints.
+- Reporting only easy instances or dropping failures.
+- Optimizing wall-clock speed as a scored metric.
+- Using paid APIs or external services at evaluation time.
+- Hardcoding actions, paths, seeds, scores, or paper-reported values.
+
+## Extension Guidance
+
+New experiments may be added for additional map families, agent counts, or ablations, but they should use new experiment names and must include both a path-quality metric and a reliability constraint metric.

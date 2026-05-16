@@ -47,5 +47,10 @@
 - Restored `scripts/run.sh` as an end-to-end compute-job entrypoint that runs `scripts/reproduce.sh` before train/test scoring.
 - Revalidated the workspace with `python validate.py --compare`.
 
+### [2026-05-16 23:48] - core_claim_plus
+- Completed final verification of folder structure, download URLs, scoring metrics, evaluator separation, and train/test split behavior.
+- Removed method-specific details from method-agnostic evaluation and research-direction documentation.
+- Confirmed `scripts/evaluate.sh` works standalone and `validate.py --compare` passes.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
