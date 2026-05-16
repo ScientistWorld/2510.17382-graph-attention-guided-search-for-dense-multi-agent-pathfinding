@@ -15,4 +15,4 @@ Constraint target: maintain solve reliability.
 - Direction: higher is better.
 - Requirement: any improvement should preserve high success rate under the same timeout, agent count, map generator, and max episode steps.
 
-Current scored setting: 8 dense warehouse instances with 64 agents, dataset seed 42, a 10 second planning limit, and a 512-step episode horizon.
+Current scored setting: 8 dense warehouse instances with 80 agents, dataset seed 42, a 10 second planning limit, and a 768-step episode horizon.

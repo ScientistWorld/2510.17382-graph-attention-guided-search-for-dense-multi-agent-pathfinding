@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: core_claim_plus
-notes: "Promoted completed 64-agent LaGAT-vs-LaCAM3 result to official scores; submit CPU test job for exploratory 80-agent dense warehouse comparison without overwriting confirmed scores."
+notes: "Promoted completed 80-agent LaGAT-vs-LaCAM3 result to official scores; submit CPU test job for 128-agent dense warehouse comparison at the paper's 30s planning limit without overwriting confirmed scores."

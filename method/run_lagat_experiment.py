@@ -149,10 +149,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="/home/user/scoring/raw_lagat_results.json")
     parser.add_argument("--num-samples", type=int, default=8)
-    parser.add_argument("--num-agents", type=int, default=64)
+    parser.add_argument("--num-agents", type=int, default=80)
     parser.add_argument("--dataset-seed", type=int, default=42)
     parser.add_argument("--time-limit", type=float, default=10.0)
-    parser.add_argument("--max-episode-steps", type=int, default=512)
+    parser.add_argument("--max-episode-steps", type=int, default=768)
     parser.add_argument("--min-dist", type=int, default=10)
     parser.add_argument("--lns-refiners", type=int, default=None)
     parser.add_argument(

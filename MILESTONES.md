@@ -22,5 +22,10 @@
 - Promoted the 64-agent artifact into the official scored result: LaGAT solved 8/8 instances with normalized SoC `2.1814`, while LaCAM3 solved 8/8 with normalized SoC `3.3963`.
 - Updated defaults and documentation so `scripts/reproduce.sh` regenerates the scored 64-agent setting.
 
+### [2026-05-16 23:59] - core_claim_plus
+- Reviewed completed job `c42442bc-866`; the 80-agent dense warehouse run completed without method or evaluation errors.
+- Promoted the 80-agent artifact into the official scored result: LaGAT solved 8/8 instances with normalized SoC `2.7157`, while LaCAM3 solved 8/8 with normalized SoC `4.3579`.
+- Prepared a 128-agent, 30-second follow-up job to probe the paper's reported dense warehouse scale.
+
 ## Stop Justification
 - Work is continuing beyond `core_claim`; no stop signal yet.

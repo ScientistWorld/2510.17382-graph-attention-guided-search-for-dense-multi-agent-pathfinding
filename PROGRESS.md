@@ -18,23 +18,24 @@
 - Job `10f7a5de-692` compiled `liblagat.so` and ran LaGAT on all 4 dense warehouse instances, so the paper method now executes. The job failed only when the LaCAM3 baseline attempted to configure CMake with missing hardcoded `/usr/bin/gcc-11` and `/usr/bin/g++-11` paths.
 - Job `874b120c-a64` completed the compact 48-agent comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=1.9908`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=2.0228`.
 - Job `4109af5f-c17` completed an 8-instance 64-agent dense warehouse comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=2.1814`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=3.3963`.
+- Job `c42442bc-866` completed an 8-instance 80-agent dense warehouse comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=2.7157`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=4.3579`.
 
 ## Current Status
 
-- Core claim reproduced on two compact dense warehouse settings: 48 agents and 64 agents. The 64-agent result is now the official scored artifact.
+- Core claim reproduced on three compact dense warehouse settings: 48, 64, and 80 agents. The 80-agent result is now the official scored artifact.
 - `scripts/reproduce.sh` runs the method and evaluator end-to-end, and `scripts/evaluate.sh` can be rerun standalone on `scoring/raw_lagat_results.json`.
-- Next submitted job will probe a denser 80-agent warehouse setting and write `scoring/raw_lagat_results_80_agents.json` without overwriting the confirmed `scores.json` artifact.
+- Next submitted job will probe the paper's 128-agent warehouse scale with a 30 second planning limit and write `scoring/raw_lagat_results_128_agents.json` without overwriting the confirmed `scores.json` artifact.
 - Continuation audit found the implementation and evaluator trustworthy: the runner uses the official LaGAT/LaCAM3 code path, and evaluation aggregates only the method-produced raw artifact.
-- The default reproduction path now explicitly uses the validated scored setting: 8 samples, 64 agents, 10 second planning limit, and 512 max episode steps.
+- The default reproduction path now explicitly uses the validated scored setting: 8 samples, 80 agents, 10 second planning limit, and 768 max episode steps.
 
 ## Deviations from Paper
 
-- The scored core-plus job uses 64 agents and 8 instances instead of the paper's 128 agents and 32 instances.
+- The scored core-plus job uses 80 agents and 8 instances instead of the paper's 128 agents and 32 instances.
 - The scored core-plus job uses a 10 second planner limit instead of the paper's 30 second limit.
 - The provided finetuned dense-warehouse TorchScript checkpoint is used instead of retraining MAGAT+ for 52 epochs.
 - The C++/Torch solver uses a CPU PyTorch wheel in this environment to avoid CUDA toolkit build requirements; this affects runtime, not the search procedure or quality metrics.
 
 ## Remaining
 
-- Higher milestones would require successful larger or additional settings, such as the pending 80-agent dense warehouse run, more seeds, or the paper's additional map families/ablations.
+- Higher milestones would require successful larger or additional settings, such as the pending 128-agent dense warehouse run, more seeds, or the paper's additional map families/ablations.
 - The current packaged environment is usable for future agents to improve the same dense warehouse target.

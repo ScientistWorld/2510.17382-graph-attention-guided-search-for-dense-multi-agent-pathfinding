@@ -6,9 +6,9 @@ cd /home/user
 if [ "$#" -eq 0 ]; then
   bash /home/user/scripts/method.sh \
     --num-samples 8 \
-    --num-agents 64 \
+    --num-agents 80 \
     --time-limit 10 \
-    --max-episode-steps 512
+    --max-episode-steps 768
 else
   bash /home/user/scripts/method.sh "$@"
 fi
