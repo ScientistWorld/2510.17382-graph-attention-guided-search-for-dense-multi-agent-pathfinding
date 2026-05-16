@@ -10,7 +10,7 @@ uv pip install --system \
 
 echo "=== Installing MAPF Python dependencies ==="
 uv pip install --system \
-    'numpy>=1.24,<3' 'gymnasium==0.28.1' 'pogema==1.4.0' \
+    'numpy>=1.24,<2' 'gymnasium==0.28.1' 'pogema==1.4.0' \
     'pogema-toolbox==0.1.1' 'pydantic<2' 'wandb' 'PyYAML' \
     2>&1 | tail -20
 

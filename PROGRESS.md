@@ -12,12 +12,14 @@
 
 - Previous recorded scores were from a failed standalone MAGAT+ run and do not support the paper's core claim.
 - A new compute job is prepared to run `LaGAT` versus `LaCAM3` on the same compact dense warehouse instances.
+- The first full-method submission did not reach the planner: setup imported a broken PyTorch install from an incompatible container/Python stack. The container has been adjusted to a Python 3.11 base so the CUDA 12.1 PyTorch wheel can install cleanly.
 
 ## Current Job Plan
 
 - Run 4 dense warehouse instances with 64 agents, 5 second planner limit, and 512 step horizon.
 - Score `soc_normalized` and `success_rate` for `LaGAT` and `LaCAM3`.
 - Validate `scoring/scores.json` against `scoring/reference.json`.
+- Smoke-test the rebuilt container first; this remains a `method_runs` submission until real scores are produced.
 
 ## Deviations from Paper
 
