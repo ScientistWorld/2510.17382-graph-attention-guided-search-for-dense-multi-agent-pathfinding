@@ -14,18 +14,18 @@ PY
 
 echo "=== Run LaGAT vs LaCAM3 dense-warehouse experiment: 128 agents ==="
 bash /home/user/scripts/method.sh \
-  --output /home/user/scoring/raw_lagat_results_128_agents.json \
+  --output /home/user/scoring/raw_lagat_results_128_agents_4096.json \
   --num-samples 8 \
   --num-agents 128 \
   --time-limit 30 \
-  --max-episode-steps 1024
+  --max-episode-steps 4096
 
 echo "=== Summarize exploratory 128-agent artifact ==="
 python3 - <<'PY'
 import json
 from pathlib import Path
 
-raw = json.loads(Path("/home/user/scoring/raw_lagat_results_128_agents.json").read_text())
+raw = json.loads(Path("/home/user/scoring/raw_lagat_results_128_agents_4096.json").read_text())
 for method, payload in raw["methods"].items():
     summary = payload["summary"]
     print(
