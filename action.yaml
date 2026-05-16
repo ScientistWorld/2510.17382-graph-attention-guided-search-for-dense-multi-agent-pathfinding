@@ -1,9 +1,8 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
+# This iteration submits a compute job for train/test scoring.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Improvements: difficulty-stratified train/test split and added reliability, all-instance cost, tail cost, and makespan metrics. Notes: see DESIGN_NOTES.md for runtime concerns."
+notes: "Run evaluate_train.sh and evaluate_test.sh against the existing raw LaGAT artifact; populate scores_train/test."

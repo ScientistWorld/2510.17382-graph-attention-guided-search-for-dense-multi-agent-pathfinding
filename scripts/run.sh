@@ -1,18 +1,10 @@
 #!/bin/bash
-# Final smoke job: validate the packaged, promoted LaGAT reproduction artifact.
+# Score the visible train and held-out test evaluation slices.
 set -euo pipefail
 cd /home/user
 
-echo "=== Python / CUDA check ==="
-python3 - <<'PY'
-import torch
-print("torch", torch.__version__)
-print("cuda_available", torch.cuda.is_available())
-print("device", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu")
-PY
+echo "=== Evaluate train slice ==="
+bash /home/user/scripts/evaluate_train.sh
 
-echo "=== Recompute scores from confirmed raw artifact ==="
-bash /home/user/scripts/evaluate.sh
-
-echo "=== Compare confirmed scores against paper reference ==="
-python3 /home/user/validate.py --compare
+echo "=== Evaluate held-out test slice ==="
+bash /home/user/scripts/evaluate_test.sh
