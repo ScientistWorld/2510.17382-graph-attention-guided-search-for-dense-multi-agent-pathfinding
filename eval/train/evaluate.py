@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 
-EXPERIMENT_NAME = "lagat_vs_lacam3_dense_warehouse"
+EXPERIMENT_NAME = "lagat_initial_vs_lacam3_initial_dense_warehouse"
 SLICE_NAME = "train"
 
 
@@ -98,7 +98,7 @@ def _build_scores(raw: dict[str, Any]) -> dict[str, Any]:
         "experiments": {
             EXPERIMENT_NAME: {
                 "description": (
-                    "Visible train slice for dense-warehouse MAPF scoring. "
+                    "Visible train slice for dense-warehouse MAPF initial-solution scoring. "
                     "Scores are computed from even positions after sorting each "
                     "method artifact by instance lower-bound difficulty and seed."
                 ),

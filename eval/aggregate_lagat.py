@@ -5,7 +5,36 @@ from __future__ import annotations
 
 import argparse
 import json
+import statistics
 from pathlib import Path
+
+
+def mean(values: list[float]) -> float:
+    if not values:
+        raise ValueError("Cannot average an empty metric list.")
+    return float(statistics.fmean(values))
+
+
+def require_numeric(payload: dict, key: str) -> float:
+    value = payload.get(key)
+    if not isinstance(value, (int, float)):
+        raise ValueError(f"Missing numeric field {key!r}: {payload}")
+    return float(value)
+
+
+def aggregate_from_instances(instances: list[dict]) -> dict[str, float]:
+    if not instances:
+        raise ValueError("Cannot score a method with no instances.")
+    successes = [instance for instance in instances if bool(instance.get("success"))]
+    soc_pool = successes if successes else instances
+    return {
+        "success_rate": float(
+            sum(1 for instance in instances if instance.get("success")) / len(instances)
+        ),
+        "soc_normalized": mean(
+            [require_numeric(instance, "soc_normalized") for instance in soc_pool]
+        ),
+    }
 
 
 def main() -> None:
@@ -25,19 +54,18 @@ def main() -> None:
 
     results = {}
     for method_name, payload in raw["methods"].items():
-        summary = payload["summary"]
-        results[method_name] = {
-            "success_rate": summary["success_rate"],
-            "soc_normalized": summary["soc_normalized"],
-        }
+        instances = payload.get("instances")
+        if not isinstance(instances, list):
+            raise ValueError(f"Method {method_name!r} is missing an instances list.")
+        results[method_name] = aggregate_from_instances(instances)
 
     scores = {
         "experiments": {
-            "lagat_vs_lacam3_dense_warehouse": {
+            "lagat_initial_vs_lacam3_initial_dense_warehouse": {
                 "description": (
-                    "Compact dense-warehouse MAPF comparison: evaluate path "
-                    "quality and solve reliability for each method in the raw "
-                    "artifact."
+                    "Compact dense-warehouse MAPF initial-solution comparison: "
+                    "evaluate path quality and solve reliability for each method "
+                    "in the raw artifact."
                 ),
                 "results": results,
             }

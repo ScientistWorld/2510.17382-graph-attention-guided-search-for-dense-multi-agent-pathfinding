@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -52,5 +52,11 @@
 - Removed method-specific details from method-agnostic evaluation and research-direction documentation.
 - Confirmed `scripts/evaluate.sh` works standalone and `validate.py --compare` passes.
 
+### [2026-05-16 23:57] - core_claim
+- Audited the scored artifact and found that the official score was an initial-solution comparison, not the final LaCAM3/LNS comparison.
+- Renamed the official experiment and method identifiers to `lagat_initial_vs_lacam3_initial_dense_warehouse`, `LaGAT-Init`, and `LaCAM3-Init`.
+- Fixed normalized SoC generation to use obstacle-aware shortest-path lower bounds rather than Manhattan distances.
+- Downgraded the current milestone to `core_claim` pending a fresh compute job with the corrected scoring contract.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not stopped. A fresh compute job is being submitted to regenerate the official artifact with corrected normalization and honest initial-solution labels.

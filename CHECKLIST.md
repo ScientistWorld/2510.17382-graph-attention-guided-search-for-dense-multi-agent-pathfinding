@@ -12,7 +12,7 @@
 - [x] `scoring/CONSTRAINTS.md`
 - [x] `scoring/DIRECTION.md`
 - [x] `scoring/EXPERIMENTS.md`
-- [x] `scoring/scores.json` from full LaGAT job
+- [ ] `scoring/scores.json` regenerated after obstacle-aware normalization fix
 
 ## Code
 - [x] Real LaGAT implementation vendored in `method/lagat_repo/`
@@ -29,6 +29,5 @@
 
 ## Milestones
 - [x] `method_runs` from prior MAGAT+ execution path
-- [x] `core_claim`: LaGAT beats LaCAM3 on compact dense warehouse experiment
-- [x] `core_claim_plus`: LaGAT beats LaCAM3 on an additional 64-agent dense warehouse setting
-- [x] `core_claim_plus`: LaGAT beats LaCAM3 on an additional 80-agent dense warehouse setting
+- [x] `core_claim`: LaGAT initial search beats LaCAM3 initial search on a compact dense warehouse experiment
+- [ ] `core_claim_plus`: additional corrected settings beyond the official compact dense warehouse score

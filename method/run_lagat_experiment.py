@@ -9,6 +9,7 @@ TorchScript model, with deadlock detection enabled by default.
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import json
 import os
 import sys
@@ -87,9 +88,45 @@ def build_args(method_name: str, parsed: argparse.Namespace) -> argparse.Namespa
 
 
 def shortest_path_lower_bound(env) -> float:
-    starts = np.asarray(env.grid.get_agents_xy(ignore_borders=True))
-    goals = np.asarray(env.grid.get_targets_xy(ignore_borders=True))
-    return float(np.abs(starts - goals).sum(axis=1).sum())
+    obstacles = env.grid.get_obstacles(ignore_borders=False)
+    starts = env.grid.get_agents_xy(ignore_borders=False)
+    goals = env.grid.get_targets_xy(ignore_borders=False)
+
+    total = 0.0
+    for start, goal in zip(starts, goals):
+        dist = obstacle_aware_distance(obstacles, tuple(start), tuple(goal))
+        if dist is None:
+            raise RuntimeError(f"No obstacle-aware path from {start} to {goal}")
+        total += dist
+    return total
+
+
+def obstacle_aware_distance(
+    obstacles: np.ndarray, start: tuple[int, int], goal: tuple[int, int]
+) -> int | None:
+    """Shortest 4-connected path length on the same grid used by POGEMA."""
+    if start == goal:
+        return 0
+
+    height, width = obstacles.shape
+    distances = np.full((height, width), -1, dtype=np.int32)
+    queue: deque[tuple[int, int]] = deque([goal])
+    distances[goal] = 0
+
+    while queue:
+        x, y = queue.popleft()
+        next_distance = int(distances[x, y]) + 1
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nx, ny = x + dx, y + dy
+            if not (0 <= nx < height and 0 <= ny < width):
+                continue
+            if obstacles[nx, ny] != 0 or distances[nx, ny] >= 0:
+                continue
+            if (nx, ny) == start:
+                return next_distance
+            distances[nx, ny] = next_distance
+            queue.append((nx, ny))
+    return None
 
 
 def run_single(method_name: str, grid_config, parsed: argparse.Namespace) -> dict:
@@ -176,8 +213,8 @@ def main() -> None:
     seeds = rng.integers(10**10, size=parsed.num_samples)
 
     methods = {
-        "LaGAT": "LaGAT-Det-Init",
-        "LaCAM3": "LaCAM3-Init-30",
+        "LaGAT-Init": "LaGAT-Det-Init",
+        "LaCAM3-Init": "LaCAM3-Init-30",
     }
     raw = {
         "config": {

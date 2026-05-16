@@ -6,8 +6,8 @@
 - The official LaGAT repository is vendored under `method/lagat_repo/`.
 - The active reproduction path now runs the full hybrid LaGAT C++/Torch solver via `method/run_lagat_experiment.py`, not only standalone MAGAT+.
 - `scripts/evaluate.sh` is method-agnostic: it reads `scoring/raw_lagat_results.json` and writes `scoring/scores.json` without importing `method/`.
-- `scripts/run.sh` now runs the end-to-end compact reproduction before scoring the visible train and held-out test slices.
-- `validate.py --compare` passes on the completed LaGAT-vs-LaCAM3 artifact.
+- `scripts/run.sh` runs the end-to-end compact reproduction before scoring the visible train and held-out test slices.
+- The active scoring target is now the initial-solution dense warehouse comparison, with honest method names `LaGAT-Init` and `LaCAM3-Init`.
 
 ## Results Achieved
 
@@ -19,23 +19,25 @@
 - Job `10f7a5de-692` compiled `liblagat.so` and ran LaGAT on all 4 dense warehouse instances, so the paper method now executes. The job failed only when the LaCAM3 baseline attempted to configure CMake with missing hardcoded `/usr/bin/gcc-11` and `/usr/bin/g++-11` paths.
 - Job `874b120c-a64` completed the compact 48-agent comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=1.9908`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=2.0228`.
 - Job `4109af5f-c17` completed an 8-instance 64-agent dense warehouse comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=2.1814`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=3.3963`.
-- Job `c42442bc-866` completed an 8-instance 80-agent dense warehouse comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=2.7157`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=4.3579`.
+- Job `c42442bc-866` completed an 8-instance 80-agent dense warehouse initial-solution comparison. Under the previous Manhattan lower-bound normalization, LaGAT achieved `success_rate=1.0` and `soc_normalized=2.7157`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=4.3579`.
 - Job `d07dc58c-a83` attempted 128 agents with the paper's 30 second planning limit but only a 1024-step episode horizon. LaGAT did not solve any instances, while LaCAM3 solved 5/8, so this result is recorded as a failed exploratory probe and is not promoted to `scores.json`.
 - Job `25b2334e-964` retried 128 agents with the official repository's 4096-step horizon. LaGAT still solved 0/8 under the 30 second planning limit on CPU-only inference, while LaCAM3 solved 8/8; this is recorded as a failed high-density probe and is not promoted to `scores.json`.
 - Job `1bae76e7-980` probed a 96-agent setting with the paper's 30 second planning limit. LaGAT solved 0/8 while LaCAM3 solved 8/8, so this is also recorded as a failed high-density CPU-only probe and is not promoted to `scores.json`.
 
 ## Current Status
 
-- Core claim reproduced on three compact dense warehouse settings: 48, 64, and 80 agents. The 80-agent result remains the official scored artifact.
+- Core claim evidence exists for compact dense warehouse initial-solution settings, but the official artifact must be regenerated after the normalization and naming fixes made on 2026-05-16 23:57.
 - `scripts/reproduce.sh` runs the method and evaluator end-to-end, and `scripts/evaluate.sh` can be rerun standalone on `scoring/raw_lagat_results.json`.
-- Continuation audit found the implementation and evaluator trustworthy: the runner uses the official LaGAT/LaCAM3 code path, and evaluation aggregates only the method-produced raw artifact.
-- The default reproduction path now explicitly uses the validated scored setting: 8 samples, 80 agents, 10 second planning limit, and 768 max episode steps.
-- The scoring contract is now aligned with the single official target in `TARGETS.md`: `reference.json`, `scores.json`, and `EXPERIMENTS.md` all center on `lagat_vs_lacam3_dense_warehouse` with benefit (`soc_normalized`) and reliability (`success_rate`) metrics.
+- Continuation audit found the implementation uses the official LaGAT/LaCAM3 code path, but the previous score was mislabeled as full LaCAM3 rather than initial LaCAM3.
+- The default reproduction path uses the scaled scored setting: 8 samples, 80 agents, 10 second planning limit, and 768 max episode steps.
+- The scoring contract is aligned with the single official target in `TARGETS.md`: `reference.json`, `scores.json`, and `EXPERIMENTS.md` center on `lagat_initial_vs_lacam3_initial_dense_warehouse` with benefit (`soc_normalized`) and reliability (`success_rate`) metrics.
+- The current milestone is downgraded to `core_claim` until a fresh compute job regenerates the official scores with obstacle-aware lower bounds.
 
 ## Deviations from Paper
 
-- The scored core-plus job uses 80 agents and 8 instances instead of the paper's 128 agents and 32 instances.
-- The scored core-plus job uses a 10 second planner limit instead of the paper's 30 second limit.
+- The scored core-claim job uses 80 agents and 8 instances instead of the paper's 128 agents and 32 instances.
+- The scored core-claim job uses a 10 second planner limit instead of the paper's 30 second limit.
+- The official score covers the initial-solution comparison, not the final 30-second LaGAT+LNS versus LaCAM3 anytime comparison.
 - The provided finetuned dense-warehouse TorchScript checkpoint is used instead of retraining MAGAT+ for 52 epochs.
 - The C++/Torch solver uses a CPU PyTorch wheel in this environment to avoid CUDA toolkit build requirements; this affects runtime, not the search procedure or quality metrics.
 

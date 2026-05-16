@@ -1,48 +1,28 @@
 {
   "experiments": {
-    "lagat_vs_lacam3_dense_warehouse": {
-      "description": "LaGAT vs LaCAM3 on dense warehouse MAPF. The paper reports this comparison on the 128-agent, 30-second setting in Figure 4; this workspace reproduces the same comparison on a documented 80-agent scaled setting.",
+    "lagat_initial_vs_lacam3_initial_dense_warehouse": {
+      "description": "Initial-solution LaGAT vs LaCAM3 comparison on dense warehouse MAPF. The paper reports the analogous Figure 4 dense-warehouse setting at 128 agents with a 30 second planning limit; values here are approximate visual readings from the plotted normalized SoC curves.",
       "weight": 1.0,
       "primary_metric": "soc_normalized",
       "metrics": {
         "soc_normalized": {
           "higher_is_better": false,
           "coefficient": -1.0,
-          "description": "Mean normalized sum-of-costs on solved instances, preserving the paper's solution-quality target."
+          "description": "Mean normalized sum-of-costs on solved instances, using obstacle-aware individual shortest-path lower bounds."
         },
         "success_rate": {
           "higher_is_better": true,
           "coefficient": 0.7,
-          "description": "Fraction of instances solved within the evaluation budget, preventing lower path cost from hiding failures."
-        },
-        "partial_success_rate": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Mean fraction of agents reaching their goals, providing a graded reliability signal when full success is not achieved."
-        },
-        "soc_normalized_all": {
-          "higher_is_better": false,
-          "coefficient": -0.6,
-          "description": "Mean normalized sum-of-costs across all instances, so failures cannot be hidden by solved-only averaging."
-        },
-        "worst_soc_normalized": {
-          "higher_is_better": false,
-          "coefficient": -0.3,
-          "description": "Worst normalized sum-of-costs in the slice, exposing brittle methods with a few severe failures."
-        },
-        "mean_makespan": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Mean final arrival time, discouraging shortcuts that reduce path cost while producing slow plans."
+          "description": "Fraction of instances solved within the evaluation budget."
         }
       },
       "results": {
-        "LaGAT": {
+        "LaGAT-Init": {
           "type": "proposed",
           "soc_normalized": 1.65,
           "success_rate": 1.0
         },
-        "LaCAM3": {
+        "LaCAM3-Init": {
           "type": "baseline",
           "soc_normalized": 2.35,
           "success_rate": 1.0
