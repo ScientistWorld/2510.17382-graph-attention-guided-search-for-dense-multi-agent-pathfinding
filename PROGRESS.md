@@ -23,6 +23,8 @@
 - Core claim reproduced at compact scale: LaGAT improves mean normalized sum-of-costs over LaCAM3 while maintaining the same success rate.
 - `scripts/reproduce.sh` runs the method and evaluator end-to-end, and `scripts/evaluate.sh` can be rerun standalone on `scoring/raw_lagat_results.json`.
 - Next submitted job will probe a denser 64-agent warehouse setting and write `scoring/raw_lagat_results_64_agents.json` without overwriting the confirmed `scores.json` artifact.
+- Continuation audit found the implementation and evaluator trustworthy: the runner uses the official LaGAT/LaCAM3 code path, and evaluation aggregates only the method-produced raw artifact.
+- The default reproduction path now explicitly uses the validated compact setting: 4 samples, 48 agents, 10 second planning limit, and 512 max episode steps.
 
 ## Deviations from Paper
 

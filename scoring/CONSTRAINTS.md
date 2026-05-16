@@ -3,7 +3,7 @@
 ## Fixed Evaluation
 
 - Use the same dense warehouse generator in `method/run_lagat_experiment.py`.
-- Use the same seeds, agent count, time limit, and max episode steps as the active run script unless explicitly adding a separate experiment.
+- For the scored core experiment, use the default `method/run_lagat_experiment.py` / `scripts/reproduce.sh` settings unless explicitly adding a separate experiment: dataset seed 42, 4 samples, 48 agents, 10 second planning limit, and 512 max episode steps.
 - Report both `soc_normalized` and `success_rate`.
 - Do not score wall-clock runtime as an optimization target.
 
