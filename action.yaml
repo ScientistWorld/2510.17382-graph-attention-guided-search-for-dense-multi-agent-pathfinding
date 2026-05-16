@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry full LaGAT C++/Torch smoke test with tolerant CMake wrapper that proceeds when Makefiles were generated; write scoring/scores.json."
+notes: "Retry compact LaGAT-vs-LaCAM3 comparison after fixing LaCAM3 compiler path; use 48 agents and 10s limit to seek core-claim scores."

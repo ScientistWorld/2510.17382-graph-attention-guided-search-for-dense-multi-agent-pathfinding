@@ -15,20 +15,22 @@
 - The first full-method submission did not reach the planner: setup imported a broken PyTorch install from an incompatible container/Python stack. The container has been adjusted to a Python 3.11 base so the CUDA 12.1 PyTorch wheel can install cleanly.
 - The next submission reached LaGAT's C++ build, but Torch's CUDA CMake configuration required a CUDA toolkit path not available in the runtime container. The environment now installs the CPU PyTorch wheel so the official C++ solver can build without CUDA-toolkit headers; this preserves the search algorithm and quality metrics while avoiding a speed-only dependency.
 - Job `59963639-f3b` confirmed CPU PyTorch installs and Torch is discovered by CMake. CMake still exits nonzero after generating Makefiles because the PyTorch wheel emits unresolved imported-target generator expressions during validation. The wrapper now continues only when a usable Makefile exists, then lets `make` be the deciding build step.
+- Job `10f7a5de-692` compiled `liblagat.so` and ran LaGAT on all 4 dense warehouse instances, so the paper method now executes. The job failed only when the LaCAM3 baseline attempted to configure CMake with missing hardcoded `/usr/bin/gcc-11` and `/usr/bin/g++-11` paths.
 
 ## Current Job Plan
 
-- Run 4 dense warehouse instances with 64 agents, 5 second planner limit, and 512 step horizon.
+- Run 4 dense warehouse instances with 48 agents, 10 second planner limit, and 512 step horizon.
 - Score `soc_normalized` and `success_rate` for `LaGAT` and `LaCAM3`.
 - Validate `scoring/scores.json` against `scoring/reference.json`.
 - Smoke-test the rebuilt container first; this remains a `method_runs` submission until real scores are produced.
 - Rebuild LaGAT from a clean CMake directory on each missing-library import to avoid stale failed configuration caches.
 - Retry the same compact experiment with the tolerant CMake wrapper; if `make` fails, inspect the compiler/linker error directly.
+- Build LaCAM3 with the container default compiler and retry the comparison. The run now writes raw results after each method so successful LaGAT runs are preserved even if a later baseline fails.
 
 ## Deviations from Paper
 
-- The core job uses 64 agents and 4 instances instead of the paper's 128 agents and 32 instances to smoke-test the full method within budget.
-- The time limit is 5 seconds instead of 30 seconds for the first full-method run.
+- The current core job uses 48 agents and 4 instances instead of the paper's 128 agents and 32 instances to smoke-test the full method within budget.
+- The time limit is 10 seconds instead of 30 seconds for the next full-method run.
 - The provided finetuned dense-warehouse TorchScript checkpoint is used instead of retraining MAGAT+ for 52 epochs.
 
 ## Remaining

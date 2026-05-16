@@ -208,10 +208,10 @@ def main() -> None:
             "instances": rows,
             "summary": aggregate(rows),
         }
+        output = Path(parsed.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(raw, indent=2))
 
-    output = Path(parsed.output)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(raw, indent=2))
     print(f"Wrote {output}")
 
 

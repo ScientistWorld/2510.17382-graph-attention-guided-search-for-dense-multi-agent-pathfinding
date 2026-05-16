@@ -23,3 +23,8 @@
 - Reviewed job `59963639-f3b`: CPU PyTorch installed and CMake found Torch, but CMake returned nonzero after generating Makefiles due unresolved Torch imported-target generator expressions.
 - Updated the LaGAT build wrapper to proceed only when a Makefile was generated, so the subsequent `make` step can compile or fail with the real compiler/linker error.
 - Resubmitting the same full-method compact experiment.
+
+### [2026-05-17 00:05] - method_runs
+- Reviewed job `10f7a5de-692`: the official LaGAT C++/Torch solver compiled and executed on all four compact dense warehouse instances.
+- The job failed during the LaCAM3 baseline build because the upstream wrapper forced missing GCC 11 compiler paths.
+- Patched LaCAM3 to use the container default compiler, added incremental raw-result writes, and relaxed the next compact comparison to 48 agents with a 10 second planner limit.

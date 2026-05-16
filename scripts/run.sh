@@ -14,8 +14,8 @@ PY
 echo "=== Run LaGAT vs LaCAM3 dense-warehouse experiment ==="
 bash /home/user/scripts/reproduce.sh \
   --num-samples 4 \
-  --num-agents 64 \
-  --time-limit 5 \
+  --num-agents 48 \
+  --time-limit 10 \
   --max-episode-steps 512
 
 echo "=== Validate scores ==="
