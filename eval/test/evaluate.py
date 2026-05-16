@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Aggregate the held-out test slice of LaGAT method artifacts."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+from pathlib import Path
+from typing import Any
+
+
+EXPERIMENT_NAME = "lagat_vs_lacam3_dense_warehouse"
+SLICE_NAME = "test"
+
+
+def _sort_key(index_and_instance: tuple[int, dict[str, Any]]) -> tuple[int, int]:
+    index, instance = index_and_instance
+    seed = instance.get("seed")
+    if isinstance(seed, int):
+        return (seed, index)
+    if isinstance(seed, str) and seed.isdigit():
+        return (int(seed), index)
+    return (index, index)
+
+
+def _selected_instances(instances: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    ordered = [
+        instance
+        for _, instance in sorted(enumerate(instances), key=_sort_key)
+    ]
+    return [instance for index, instance in enumerate(ordered) if index % 2 == 1]
+
+
+def _mean(values: list[float]) -> float:
+    if not values:
+        raise ValueError("Cannot aggregate an empty slice.")
+    return float(statistics.fmean(values))
+
+
+def _aggregate(instances: list[dict[str, Any]]) -> dict[str, float]:
+    if not instances:
+        raise ValueError("No instances selected for this evaluation slice.")
+
+    successes = [instance for instance in instances if bool(instance.get("success"))]
+    soc_pool = successes if successes else instances
+
+    return {
+        "success_rate": float(sum(1 for instance in instances if instance.get("success")) / len(instances)),
+        "soc_normalized": _mean([float(instance["soc_normalized"]) for instance in soc_pool]),
+    }
+
+
+def _train_methods(train_scores_path: Path) -> list[str] | None:
+    if not train_scores_path.exists():
+        return None
+    train_scores = json.loads(train_scores_path.read_text())
+    experiments = train_scores.get("experiments")
+    if not isinstance(experiments, dict):
+        raise ValueError(f"{train_scores_path} does not contain an experiments map.")
+    experiment = experiments.get(EXPERIMENT_NAME)
+    if not isinstance(experiment, dict):
+        raise ValueError(
+            f"{train_scores_path} does not contain experiment {EXPERIMENT_NAME!r}."
+        )
+    results = experiment.get("results")
+    if not isinstance(results, dict) or not results:
+        raise ValueError(
+            f"{train_scores_path} does not contain train result method entries."
+        )
+    return list(results.keys())
+
+
+def _build_scores(raw: dict[str, Any], method_names: list[str] | None) -> dict[str, Any]:
+    methods = raw.get("methods")
+    if not isinstance(methods, dict) or not methods:
+        raise ValueError("Input artifact must contain a non-empty 'methods' map.")
+
+    selected_method_names = method_names if method_names is not None else list(methods.keys())
+    missing = [method_name for method_name in selected_method_names if method_name not in methods]
+    if missing:
+        raise ValueError(
+            "Train scores contain methods absent from the raw artifact: "
+            + ", ".join(missing)
+        )
+
+    results: dict[str, dict[str, float]] = {}
+    selected_counts: dict[str, int] = {}
+    for method_name in selected_method_names:
+        payload = methods[method_name]
+        instances = payload.get("instances")
+        if not isinstance(instances, list):
+            raise ValueError(f"Method {method_name!r} is missing an instances list.")
+        selected = _selected_instances(instances)
+        selected_counts[method_name] = len(selected)
+        results[method_name] = _aggregate(selected)
+
+    return {
+        "_meta": {
+            "slice": SLICE_NAME,
+            "split": "sorted instance seed/index, odd positions",
+            "selected_instances": selected_counts,
+            "method_source": (
+                "scoring/scores_train.json"
+                if method_names is not None
+                else "input artifact methods map"
+            ),
+        },
+        "experiments": {
+            EXPERIMENT_NAME: {
+                "description": (
+                    "Held-out test slice for dense-warehouse MAPF scoring. "
+                    "Scores are computed from odd positions after sorting each "
+                    "method artifact by instance seed/index."
+                ),
+                "slice": SLICE_NAME,
+                "results": results,
+            }
+        },
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--input",
+        default="/home/user/scoring/raw_lagat_results.json",
+        help="Method-produced raw result artifact to score.",
+    )
+    parser.add_argument(
+        "--output",
+        default="/home/user/scoring/scores_test.json",
+        help="Destination for held-out test-slice scores.",
+    )
+    parser.add_argument(
+        "--train-scores",
+        default="/home/user/scoring/scores_train.json",
+        help=(
+            "Train-slice score file used to force the test slice to score the "
+            "same method entries. If absent, all methods in --input are scored."
+        ),
+    )
+    args = parser.parse_args()
+
+    raw_path = Path(args.input)
+    if not raw_path.exists():
+        raise FileNotFoundError(
+            f"Missing method artifact {raw_path}. Run scripts/method.sh first."
+        )
+
+    train_scores_path = Path(args.train_scores)
+    scores = _build_scores(
+        json.loads(raw_path.read_text()),
+        _train_methods(train_scores_path),
+    )
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(scores, indent=2) + "\n")
+    print(json.dumps(scores, indent=2))
+
+
+if __name__ == "__main__":
+    main()
