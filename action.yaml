@@ -1,5 +1,8 @@
-action: done
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
 gpus: 1
-test: true
-milestone: core_claim
-notes: "Core claim reproduced: LaGAT and LaCAM3 both solved 4/4 compact dense warehouse instances; LaGAT reduced normalized SoC from 2.0228 to 1.9908. Environment packaged and validation passes."
+test: false
+milestone: method_runs
+notes: ""
