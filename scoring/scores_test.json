@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "slice": "test",
+    "split": "difficulty-stratified by soc lower bound/seed, odd positions",
+    "selected_instances": {
+      "LaGAT": 4,
+      "LaCAM3": 4
+    },
+    "method_source": "scoring/scores_train.json"
+  },
+  "experiments": {
+    "lagat_vs_lacam3_dense_warehouse": {
+      "description": "Held-out test slice for dense-warehouse MAPF scoring. Scores are computed from odd positions after sorting each method artifact by instance lower-bound difficulty and seed.",
+      "slice": "test",
+      "results": {
+        "LaGAT": {
+          "success_rate": 1.0,
+          "partial_success_rate": 1.0,
+          "soc_normalized": 2.74967778583557,
+          "soc_normalized_all": 2.74967778583557,
+          "worst_soc_normalized": 2.9709944751381214,
+          "mean_makespan": 75.25
+        },
+        "LaCAM3": {
+          "success_rate": 1.0,
+          "partial_success_rate": 1.0,
+          "soc_normalized": 4.6803875989875,
+          "soc_normalized_all": 4.6803875989875,
+          "worst_soc_normalized": 6.351155115511551,
+          "mean_makespan": 181.5
+        }
+      }
+    }
+  }
+}
