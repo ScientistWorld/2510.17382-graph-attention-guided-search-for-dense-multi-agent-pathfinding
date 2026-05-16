@@ -1,6 +1,5 @@
-# Reproduction packaged and validated.
-action: done
+action: submit
 gpus: 0
-test: false
-milestone: core_claim_plus
-notes: "Final verification passed: method-agnostic docs cleaned, download URLs verified, evaluate.sh and validate.py --compare pass, and milestone remains core_claim_plus."
+test: true
+milestone: core_claim
+notes: "Regenerate the compact 80-agent dense-warehouse initial-solution artifact after fixing obstacle-aware SoC normalization and honest LaGAT-Init/LaCAM3-Init labels."
