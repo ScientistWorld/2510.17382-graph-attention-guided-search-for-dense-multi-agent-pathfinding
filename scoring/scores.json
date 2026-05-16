@@ -1,0 +1,19 @@
+{
+  "experiments": {
+    "neural_policy_comparison": {
+      "description": "Neural policy standalone on dense warehouse (128 agents, 512 step limit)",
+      "results": {
+        "MAGAT+_CS-PIBT": {
+          "success_rate": 0.0,
+          "mean_soc": 513.0,
+          "mean_makespan": 512.0
+        },
+        "PIBT_greedy": {
+          "success_rate": 0.0,
+          "mean_soc": 513.0,
+          "mean_makespan": 512.0
+        }
+      }
+    }
+  }
+}

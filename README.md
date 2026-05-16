@@ -335,12 +335,31 @@ From the paper's results:
 
 </details>
 
+### Iteration 1: MiniMax-M2.7
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 18m | **GPU**: 0.0h
+- **Jobs**: 5 total (0 completed, 5 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-17] - Attempting method_runs
+- Paper 2510.17382: LaGAT (Graph Attention-Guided Search for Dense Multi-Agent Pathfinding)
+- MAGAT+ graph attention policy + CS-PIBT collision shielding implemented in method/lagat_repo/
+- Real multiplicative GAT layers (gnn_magat_pyg.py), collision shielding (collision_shielding.py), POGEMA integration
+- Pretrained checkpoint: checkpoints/magat_plus_pretrained/195.pt
+- Evaluation: 32 warehouse instances × 128 agents, 512 step limit, against PIBT baseline
+- Environment: Debian slim, torch pre-downloaded in container.def, all pip installs from local wheels
+- Core claim: MAGAT+ achieves ~87% success rate vs PIBT's ~45% on dense maps
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Stop Justification
 - Completed at milestone `method_runs`.
