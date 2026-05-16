@@ -37,5 +37,11 @@
 - Kept the validated 80-agent artifact as the official score.
 - Prepared a 96-agent, 30-second follow-up to probe a denser setting that is less likely to be dominated by CPU inference timeouts.
 
+### [2026-05-16 23:28] - core_claim_plus
+- Reviewed completed job `1bae76e7-980`; the 96-agent run completed without infrastructure or evaluation errors.
+- LaGAT solved 0/8 instances while LaCAM3 solved 8/8 under the 30 second planning limit, so the 96-agent artifact was kept as a failed exploratory probe rather than promoted to `scores.json`.
+- Retained the validated 80-agent result as the official scored artifact and final milestone evidence.
+
 ## Stop Justification
-- Work is continuing beyond `core_claim`; no stop signal yet.
+- Stopping at `core_claim_plus`: the actual official LaGAT implementation is packaged, independently evaluated, and supports the central quality-vs-baseline claim on 48-, 64-, and 80-agent dense warehouse settings.
+- Higher-density CPU-only probes at 96 and 128 agents did not support the claim under the paper's 30 second planning limit. Further progress toward higher milestones likely requires a CUDA-toolkit-enabled build of the official C++/Torch solver or broader map-family experiments, not another CPU-only density sweep.

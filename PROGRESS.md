@@ -21,12 +21,12 @@
 - Job `c42442bc-866` completed an 8-instance 80-agent dense warehouse comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=2.7157`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=4.3579`.
 - Job `d07dc58c-a83` attempted 128 agents with the paper's 30 second planning limit but only a 1024-step episode horizon. LaGAT did not solve any instances, while LaCAM3 solved 5/8, so this result is recorded as a failed exploratory probe and is not promoted to `scores.json`.
 - Job `25b2334e-964` retried 128 agents with the official repository's 4096-step horizon. LaGAT still solved 0/8 under the 30 second planning limit on CPU-only inference, while LaCAM3 solved 8/8; this is recorded as a failed high-density probe and is not promoted to `scores.json`.
+- Job `1bae76e7-980` probed a 96-agent setting with the paper's 30 second planning limit. LaGAT solved 0/8 while LaCAM3 solved 8/8, so this is also recorded as a failed high-density CPU-only probe and is not promoted to `scores.json`.
 
 ## Current Status
 
-- Core claim reproduced on three compact dense warehouse settings: 48, 64, and 80 agents. The 80-agent result is now the official scored artifact.
+- Core claim reproduced on three compact dense warehouse settings: 48, 64, and 80 agents. The 80-agent result remains the official scored artifact.
 - `scripts/reproduce.sh` runs the method and evaluator end-to-end, and `scripts/evaluate.sh` can be rerun standalone on `scoring/raw_lagat_results.json`.
-- Next submitted job will probe a 96-agent dense warehouse setting with the paper's 30 second planning limit and write `scoring/raw_lagat_results_96_agents.json` without overwriting the confirmed `scores.json` artifact.
 - Continuation audit found the implementation and evaluator trustworthy: the runner uses the official LaGAT/LaCAM3 code path, and evaluation aggregates only the method-produced raw artifact.
 - The default reproduction path now explicitly uses the validated scored setting: 8 samples, 80 agents, 10 second planning limit, and 768 max episode steps.
 
@@ -39,5 +39,6 @@
 
 ## Remaining
 
-- Higher milestones would require successful larger or additional settings, such as the pending 96-agent dense warehouse run, more seeds, or the paper's additional map families/ablations.
+- Higher milestones would require successful larger or additional settings, such as a GPU-enabled build of the official C++/Torch stack, more seeds, or the paper's additional map families/ablations.
+- CPU-only probes at 96 and 128 agents failed under the paper's 30 second planning limit, so further CPU-only density sweeps are unlikely to improve the milestone without changing the environment.
 - The current packaged environment is usable for future agents to improve the same dense warehouse target.

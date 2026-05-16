@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
-test: true
+test: false
 milestone: core_claim_plus
-notes: "Recorded failed 128-agent/4096-step probe without promoting it; submit CPU test job for a 96-agent dense warehouse comparison with the paper's 30s planning limit."
+notes: "Core claim reproduced with the official LaGAT implementation on 48/64/80-agent dense warehouse settings; 80 agents is the promoted score. CPU-only 96/128-agent probes failed under the paper's 30s limit, so the packaged environment stops at core_claim_plus."
