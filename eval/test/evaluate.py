@@ -14,14 +14,19 @@ EXPERIMENT_NAME = "lagat_vs_lacam3_dense_warehouse"
 SLICE_NAME = "test"
 
 
-def _sort_key(index_and_instance: tuple[int, dict[str, Any]]) -> tuple[int, int]:
+def _sort_key(index_and_instance: tuple[int, dict[str, Any]]) -> tuple[float, int, int]:
     index, instance = index_and_instance
+    lower_bound = instance.get("soc_lower_bound")
+    if isinstance(lower_bound, (int, float)):
+        difficulty = float(lower_bound)
+    else:
+        difficulty = float(index)
     seed = instance.get("seed")
     if isinstance(seed, int):
-        return (seed, index)
+        return (difficulty, seed, index)
     if isinstance(seed, str) and seed.isdigit():
-        return (int(seed), index)
-    return (index, index)
+        return (difficulty, int(seed), index)
+    return (difficulty, index, index)
 
 
 def _selected_instances(instances: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -38,16 +43,34 @@ def _mean(values: list[float]) -> float:
     return float(statistics.fmean(values))
 
 
+def _require_numeric(instance: dict[str, Any], key: str) -> float:
+    value = instance.get(key)
+    if not isinstance(value, (int, float)):
+        raise ValueError(f"Instance is missing numeric field {key!r}: {instance}")
+    return float(value)
+
+
 def _aggregate(instances: list[dict[str, Any]]) -> dict[str, float]:
     if not instances:
         raise ValueError("No instances selected for this evaluation slice.")
 
     successes = [instance for instance in instances if bool(instance.get("success"))]
     soc_pool = successes if successes else instances
+    soc_values = [_require_numeric(instance, "soc_normalized") for instance in instances]
 
     return {
         "success_rate": float(sum(1 for instance in instances if instance.get("success")) / len(instances)),
-        "soc_normalized": _mean([float(instance["soc_normalized"]) for instance in soc_pool]),
+        "partial_success_rate": _mean(
+            [_require_numeric(instance, "partial_success_rate") for instance in instances]
+        ),
+        "soc_normalized": _mean(
+            [_require_numeric(instance, "soc_normalized") for instance in soc_pool]
+        ),
+        "soc_normalized_all": _mean(soc_values),
+        "worst_soc_normalized": max(soc_values),
+        "mean_makespan": _mean(
+            [_require_numeric(instance, "makespan") for instance in instances]
+        ),
     }
 
 
@@ -98,7 +121,7 @@ def _build_scores(raw: dict[str, Any], method_names: list[str] | None) -> dict[s
     return {
         "_meta": {
             "slice": SLICE_NAME,
-            "split": "sorted instance seed/index, odd positions",
+            "split": "difficulty-stratified by soc lower bound/seed, odd positions",
             "selected_instances": selected_counts,
             "method_source": (
                 "scoring/scores_train.json"
@@ -111,7 +134,7 @@ def _build_scores(raw: dict[str, Any], method_names: list[str] | None) -> dict[s
                 "description": (
                     "Held-out test slice for dense-warehouse MAPF scoring. "
                     "Scores are computed from odd positions after sorting each "
-                    "method artifact by instance seed/index."
+                    "method artifact by instance lower-bound difficulty and seed."
                 ),
                 "slice": SLICE_NAME,
                 "results": results,

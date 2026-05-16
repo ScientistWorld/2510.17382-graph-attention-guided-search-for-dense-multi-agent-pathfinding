@@ -5,9 +5,21 @@
       "weight": 0.4,
       "primary_metric": "success_rate",
       "metrics": {
-        "success_rate": {"higher_is_better": true, "coefficient": 1.0},
-        "mean_soc": {"higher_is_better": false, "coefficient": -0.5},
-        "mean_makespan": {"higher_is_better": false, "coefficient": -0.3}
+        "success_rate": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of MAPF instances solved within the evaluation budget."
+        },
+        "mean_soc": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Average sum-of-costs for solved instances; lower values indicate shorter joint plans."
+        },
+        "mean_makespan": {
+          "higher_is_better": false,
+          "coefficient": -0.3,
+          "description": "Average final arrival time across evaluated instances; lower values indicate faster completion."
+        }
       },
       "results": {
         "MAGAT+_CS-PIBT": {"type": "proposed", "success_rate": 0.87, "mean_soc": 256.0, "mean_makespan": 200.0},
@@ -20,8 +32,36 @@
       "weight": 0.3,
       "primary_metric": "soc_normalized",
       "metrics": {
-        "soc_normalized": {"higher_is_better": false, "coefficient": 1.0},
-        "success_rate": {"higher_is_better": true, "coefficient": 0.5}
+        "soc_normalized": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Mean normalized sum-of-costs on solved instances, preserving the paper's solution-quality target."
+        },
+        "success_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Fraction of instances solved, catching methods that improve path cost by giving up on hard cases."
+        },
+        "partial_success_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Mean fraction of agents reaching their goals, providing a graded reliability signal when full success is not achieved."
+        },
+        "soc_normalized_all": {
+          "higher_is_better": false,
+          "coefficient": -0.6,
+          "description": "Mean normalized sum-of-costs across all instances, so failures cannot be hidden by solved-only averaging."
+        },
+        "worst_soc_normalized": {
+          "higher_is_better": false,
+          "coefficient": -0.3,
+          "description": "Worst normalized sum-of-costs in the slice, exposing brittle methods with a few severe failures."
+        },
+        "mean_makespan": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Mean final arrival time, discouraging shortcuts that reduce path cost while producing slow plans."
+        }
       },
       "results": {
         "LaGAT": {"type": "proposed", "soc_normalized": 1.65, "success_rate": 1.0},
@@ -33,8 +73,16 @@
       "weight": 0.15,
       "primary_metric": "soc_normalized",
       "metrics": {
-        "soc_normalized": {"higher_is_better": false, "coefficient": 1.0},
-        "success_rate": {"higher_is_better": true, "coefficient": 0.5}
+        "soc_normalized": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Mean normalized sum-of-costs on solved maze instances."
+        },
+        "success_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Fraction of dense maze instances solved within the evaluation budget."
+        }
       },
       "results": {
         "LaGAT": {"type": "proposed", "soc_normalized": 1.72, "success_rate": 1.0},
@@ -46,8 +94,16 @@
       "weight": 0.15,
       "primary_metric": "soc_normalized",
       "metrics": {
-        "soc_normalized": {"higher_is_better": false, "coefficient": 1.0},
-        "success_rate": {"higher_is_better": true, "coefficient": 0.5}
+        "soc_normalized": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Mean normalized sum-of-costs on solved room instances."
+        },
+        "success_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Fraction of dense room instances solved within the evaluation budget."
+        }
       },
       "results": {
         "LaGAT": {"type": "proposed", "soc_normalized": 1.58, "success_rate": 1.0},
