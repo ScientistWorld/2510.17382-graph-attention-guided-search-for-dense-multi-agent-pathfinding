@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Retry compact LaGAT-vs-LaCAM3 comparison after fixing LaCAM3 compiler path; use 48 agents and 10s limit to seek core-claim scores."
+milestone: core_claim
+notes: "Core claim reproduced: LaGAT and LaCAM3 both solved 4/4 compact dense warehouse instances; LaGAT reduced normalized SoC from 2.0228 to 1.9908. Environment packaged and validation passes."

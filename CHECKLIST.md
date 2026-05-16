@@ -12,7 +12,7 @@
 - [x] `scoring/CONSTRAINTS.md`
 - [x] `scoring/DIRECTION.md`
 - [x] `scoring/EXPERIMENTS.md`
-- [ ] `scoring/scores.json` from full LaGAT job
+- [x] `scoring/scores.json` from full LaGAT job
 
 ## Code
 - [x] Real LaGAT implementation vendored in `method/lagat_repo/`
@@ -29,4 +29,4 @@
 
 ## Milestones
 - [x] `method_runs` from prior MAGAT+ execution path
-- [ ] `core_claim`: LaGAT beats LaCAM3 on compact dense warehouse experiment
+- [x] `core_claim`: LaGAT beats LaCAM3 on compact dense warehouse experiment

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -28,3 +28,8 @@
 - Reviewed job `10f7a5de-692`: the official LaGAT C++/Torch solver compiled and executed on all four compact dense warehouse instances.
 - The job failed during the LaCAM3 baseline build because the upstream wrapper forced missing GCC 11 compiler paths.
 - Patched LaCAM3 to use the container default compiler, added incremental raw-result writes, and relaxed the next compact comparison to 48 agents with a 10 second planner limit.
+
+### [2026-05-17 00:25] - core_claim
+- Job `874b120c-a64` completed the compact dense warehouse comparison end-to-end and `validate.py --compare` passed.
+- LaGAT solved 4/4 instances with normalized SoC 1.9908; LaCAM3 solved 4/4 with normalized SoC 2.0228.
+- This supports the core claim at reduced scale: neural-guided LaGAT improves solution quality while preserving the success-rate constraint.
