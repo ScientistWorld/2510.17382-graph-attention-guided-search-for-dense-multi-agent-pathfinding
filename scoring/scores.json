@@ -1,17 +1,15 @@
 {
   "experiments": {
-    "neural_policy_comparison": {
-      "description": "Neural policy standalone on dense warehouse (128 agents, 512 step limit)",
+    "lagat_vs_lacam3_dense_warehouse": {
+      "description": "Compact dense-warehouse MAPF reproduction: LaGAT search with finetuned MAGAT+ guidance and deadlock detection versus LaCAM3 initial solution.",
       "results": {
-        "MAGAT+_CS-PIBT": {
-          "success_rate": 0.0,
-          "mean_soc": 513.0,
-          "mean_makespan": 512.0
+        "LaGAT": {
+          "success_rate": 1.0,
+          "soc_normalized": 1.9908123592825084
         },
-        "PIBT_greedy": {
-          "success_rate": 0.0,
-          "mean_soc": 513.0,
-          "mean_makespan": 512.0
+        "LaCAM3": {
+          "success_rate": 1.0,
+          "soc_normalized": 2.0228154027804965
         }
       }
     }
