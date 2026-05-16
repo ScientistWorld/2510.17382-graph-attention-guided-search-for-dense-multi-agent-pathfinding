@@ -5,11 +5,11 @@
       "results": {
         "LaGAT": {
           "success_rate": 1.0,
-          "soc_normalized": 1.9908123592825084
+          "soc_normalized": 2.1813553471195255
         },
         "LaCAM3": {
           "success_rate": 1.0,
-          "soc_normalized": 2.0228154027804965
+          "soc_normalized": 3.3962880598548004
         }
       }
     }

@@ -30,3 +30,4 @@
 ## Milestones
 - [x] `method_runs` from prior MAGAT+ execution path
 - [x] `core_claim`: LaGAT beats LaCAM3 on compact dense warehouse experiment
+- [x] `core_claim_plus`: LaGAT beats LaCAM3 on an additional 64-agent dense warehouse setting

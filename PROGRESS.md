@@ -16,24 +16,25 @@
 - The next submission reached LaGAT's C++ build, but Torch's CUDA CMake configuration required a CUDA toolkit path not available in the runtime container. The environment now installs the CPU PyTorch wheel so the official C++ solver can build without CUDA-toolkit headers; this preserves the search algorithm and quality metrics while avoiding a speed-only dependency.
 - Job `59963639-f3b` confirmed CPU PyTorch installs and Torch is discovered by CMake. CMake still exits nonzero after generating Makefiles because the PyTorch wheel emits unresolved imported-target generator expressions during validation. The wrapper now continues only when a usable Makefile exists, then lets `make` be the deciding build step.
 - Job `10f7a5de-692` compiled `liblagat.so` and ran LaGAT on all 4 dense warehouse instances, so the paper method now executes. The job failed only when the LaCAM3 baseline attempted to configure CMake with missing hardcoded `/usr/bin/gcc-11` and `/usr/bin/g++-11` paths.
-- Job `874b120c-a64` completed the compact comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=1.9908`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=2.0228`.
+- Job `874b120c-a64` completed the compact 48-agent comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=1.9908`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=2.0228`.
+- Job `4109af5f-c17` completed an 8-instance 64-agent dense warehouse comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=2.1814`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=3.3963`.
 
 ## Current Status
 
-- Core claim reproduced at compact scale: LaGAT improves mean normalized sum-of-costs over LaCAM3 while maintaining the same success rate.
+- Core claim reproduced on two compact dense warehouse settings: 48 agents and 64 agents. The 64-agent result is now the official scored artifact.
 - `scripts/reproduce.sh` runs the method and evaluator end-to-end, and `scripts/evaluate.sh` can be rerun standalone on `scoring/raw_lagat_results.json`.
-- Next submitted job will probe a denser 64-agent warehouse setting and write `scoring/raw_lagat_results_64_agents.json` without overwriting the confirmed `scores.json` artifact.
+- Next submitted job will probe a denser 80-agent warehouse setting and write `scoring/raw_lagat_results_80_agents.json` without overwriting the confirmed `scores.json` artifact.
 - Continuation audit found the implementation and evaluator trustworthy: the runner uses the official LaGAT/LaCAM3 code path, and evaluation aggregates only the method-produced raw artifact.
-- The default reproduction path now explicitly uses the validated compact setting: 4 samples, 48 agents, 10 second planning limit, and 512 max episode steps.
+- The default reproduction path now explicitly uses the validated scored setting: 8 samples, 64 agents, 10 second planning limit, and 512 max episode steps.
 
 ## Deviations from Paper
 
-- The completed core job uses 48 agents and 4 instances instead of the paper's 128 agents and 32 instances.
-- The completed core job uses a 10 second planner limit instead of the paper's 30 second limit.
+- The scored core-plus job uses 64 agents and 8 instances instead of the paper's 128 agents and 32 instances.
+- The scored core-plus job uses a 10 second planner limit instead of the paper's 30 second limit.
 - The provided finetuned dense-warehouse TorchScript checkpoint is used instead of retraining MAGAT+ for 52 epochs.
 - The C++/Torch solver uses a CPU PyTorch wheel in this environment to avoid CUDA toolkit build requirements; this affects runtime, not the search procedure or quality metrics.
 
 ## Remaining
 
-- Higher milestones would require successful larger or additional settings, such as the pending 64-agent dense warehouse run, more seeds, or the paper's additional map families/ablations.
+- Higher milestones would require successful larger or additional settings, such as the pending 80-agent dense warehouse run, more seeds, or the paper's additional map families/ablations.
 - The current packaged environment is usable for future agents to improve the same dense warehouse target.

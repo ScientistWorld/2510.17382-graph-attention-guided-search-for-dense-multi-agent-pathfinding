@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -15,7 +15,12 @@
 ### [2026-05-16 23:35] - core_claim
 - Audited the continuation workspace after milestone reset.
 - Confirmed the method path runs the actual LaGAT algorithm from the vendored official repository and that `eval/` reads method artifacts without importing `method/`.
-- Fixed the default reproduction path so `scripts/reproduce.sh` and `method/run_lagat_experiment.py` reproduce the validated 48-agent core-claim configuration by default.
+- Fixed the default reproduction path so `scripts/reproduce.sh` and `method/run_lagat_experiment.py` reproduced the then-current validated 48-agent core-claim configuration by default.
+
+### [2026-05-16 23:55] - core_claim_plus
+- Reviewed completed job `4109af5f-c17`; the 64-agent dense warehouse run completed without method or evaluation errors.
+- Promoted the 64-agent artifact into the official scored result: LaGAT solved 8/8 instances with normalized SoC `2.1814`, while LaCAM3 solved 8/8 with normalized SoC `3.3963`.
+- Updated defaults and documentation so `scripts/reproduce.sh` regenerates the scored 64-agent setting.
 
 ## Stop Justification
 - Work is continuing beyond `core_claim`; no stop signal yet.

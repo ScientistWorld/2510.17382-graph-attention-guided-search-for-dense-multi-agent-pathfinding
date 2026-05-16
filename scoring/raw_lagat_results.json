@@ -1,7 +1,7 @@
 {
   "config": {
-    "num_samples": 4,
-    "num_agents": 48,
+    "num_samples": 8,
+    "num_agents": 64,
     "time_limit": 10.0,
     "max_episode_steps": 512,
     "dataset_seed": 42,
@@ -13,49 +13,85 @@
       "instances": [
         {
           "success": true,
-          "makespan": 62,
-          "sum_of_costs": 1891.0,
-          "soc_lower_bound": 868.0,
-          "soc_normalized": 2.1785714285714284,
+          "makespan": 55,
+          "sum_of_costs": 2614.0,
+          "soc_lower_bound": 1154.0,
+          "soc_normalized": 2.265164644714038,
           "partial_success_rate": 1.0,
           "seed": 7739560485
         },
         {
           "success": true,
-          "makespan": 53,
-          "sum_of_costs": 1658.0,
-          "soc_lower_bound": 871.0,
-          "soc_normalized": 1.9035591274397246,
+          "makespan": 68,
+          "sum_of_costs": 2306.0,
+          "soc_lower_bound": 1146.0,
+          "soc_normalized": 2.012216404886562,
           "partial_success_rate": 1.0,
           "seed": 4388784397
         },
         {
           "success": true,
-          "makespan": 47,
-          "sum_of_costs": 1555.0,
-          "soc_lower_bound": 858.0,
-          "soc_normalized": 1.8123543123543124,
+          "makespan": 72,
+          "sum_of_costs": 2867.0,
+          "soc_lower_bound": 1100.0,
+          "soc_normalized": 2.6063636363636364,
           "partial_success_rate": 1.0,
           "seed": 8585979199
         },
         {
           "success": true,
-          "makespan": 72,
-          "sum_of_costs": 1775.0,
-          "soc_lower_bound": 858.0,
-          "soc_normalized": 2.0687645687645686,
+          "makespan": 58,
+          "sum_of_costs": 2447.0,
+          "soc_lower_bound": 1152.0,
+          "soc_normalized": 2.1241319444444446,
           "partial_success_rate": 1.0,
           "seed": 6973680290
+        },
+        {
+          "success": true,
+          "makespan": 63,
+          "sum_of_costs": 2345.0,
+          "soc_lower_bound": 1063.0,
+          "soc_normalized": 2.2060206961429913,
+          "partial_success_rate": 1.0,
+          "seed": 941773478
+        },
+        {
+          "success": true,
+          "makespan": 73,
+          "sum_of_costs": 2518.0,
+          "soc_lower_bound": 1204.0,
+          "soc_normalized": 2.0913621262458473,
+          "partial_success_rate": 1.0,
+          "seed": 9756223516
+        },
+        {
+          "success": true,
+          "makespan": 64,
+          "sum_of_costs": 2364.0,
+          "soc_lower_bound": 1116.0,
+          "soc_normalized": 2.118279569892473,
+          "partial_success_rate": 1.0,
+          "seed": 7611397019
+        },
+        {
+          "success": true,
+          "makespan": 54,
+          "sum_of_costs": 2376.0,
+          "soc_lower_bound": 1172.0,
+          "soc_normalized": 2.0273037542662116,
+          "partial_success_rate": 1.0,
+          "seed": 7860643052
         }
       ],
       "summary": {
         "success_rate": 1.0,
-        "mean_makespan": 58.5,
-        "mean_soc": 1719.75,
-        "soc_normalized": 1.9908123592825084,
+        "mean_makespan": 63.375,
+        "mean_soc": 2479.625,
+        "soc_normalized": 2.1813553471195255,
         "mean_partial_success_rate": 1.0,
-        "num_evaluated": 4,
-        "num_solved": 4,
+        "num_evaluated": 8,
+        "num_solved": 8,
         "soc_averaged_on": "solved"
       }
     },
@@ -63,49 +99,85 @@
       "instances": [
         {
           "success": true,
-          "makespan": 88,
-          "sum_of_costs": 2215.0,
-          "soc_lower_bound": 868.0,
-          "soc_normalized": 2.55184331797235,
+          "makespan": 118,
+          "sum_of_costs": 3351.0,
+          "soc_lower_bound": 1154.0,
+          "soc_normalized": 2.9038128249566726,
           "partial_success_rate": 1.0,
           "seed": 7739560485
         },
         {
           "success": true,
-          "makespan": 78,
-          "sum_of_costs": 1553.0,
-          "soc_lower_bound": 871.0,
-          "soc_normalized": 1.7830080367393801,
+          "makespan": 109,
+          "sum_of_costs": 3645.0,
+          "soc_lower_bound": 1146.0,
+          "soc_normalized": 3.180628272251309,
           "partial_success_rate": 1.0,
           "seed": 4388784397
         },
         {
           "success": true,
-          "makespan": 83,
-          "sum_of_costs": 1804.0,
-          "soc_lower_bound": 858.0,
-          "soc_normalized": 2.1025641025641026,
+          "makespan": 117,
+          "sum_of_costs": 3161.0,
+          "soc_lower_bound": 1100.0,
+          "soc_normalized": 2.8736363636363635,
           "partial_success_rate": 1.0,
           "seed": 8585979199
         },
         {
           "success": true,
-          "makespan": 63,
-          "sum_of_costs": 1419.0,
-          "soc_lower_bound": 858.0,
-          "soc_normalized": 1.6538461538461537,
+          "makespan": 197,
+          "sum_of_costs": 4646.0,
+          "soc_lower_bound": 1152.0,
+          "soc_normalized": 4.032986111111111,
           "partial_success_rate": 1.0,
           "seed": 6973680290
+        },
+        {
+          "success": true,
+          "makespan": 136,
+          "sum_of_costs": 3922.0,
+          "soc_lower_bound": 1063.0,
+          "soc_normalized": 3.689557855126999,
+          "partial_success_rate": 1.0,
+          "seed": 941773478
+        },
+        {
+          "success": true,
+          "makespan": 162,
+          "sum_of_costs": 4863.0,
+          "soc_lower_bound": 1204.0,
+          "soc_normalized": 4.039036544850498,
+          "partial_success_rate": 1.0,
+          "seed": 9756223516
+        },
+        {
+          "success": true,
+          "makespan": 113,
+          "sum_of_costs": 3949.0,
+          "soc_lower_bound": 1116.0,
+          "soc_normalized": 3.5385304659498207,
+          "partial_success_rate": 1.0,
+          "seed": 7611397019
+        },
+        {
+          "success": true,
+          "makespan": 106,
+          "sum_of_costs": 3413.0,
+          "soc_lower_bound": 1172.0,
+          "soc_normalized": 2.9121160409556315,
+          "partial_success_rate": 1.0,
+          "seed": 7860643052
         }
       ],
       "summary": {
         "success_rate": 1.0,
-        "mean_makespan": 78.0,
-        "mean_soc": 1747.75,
-        "soc_normalized": 2.0228154027804965,
+        "mean_makespan": 132.25,
+        "mean_soc": 3868.75,
+        "soc_normalized": 3.3962880598548004,
         "mean_partial_success_rate": 1.0,
-        "num_evaluated": 4,
-        "num_solved": 4,
+        "num_evaluated": 8,
+        "num_solved": 8,
         "soc_averaged_on": "solved"
       }
     }

@@ -5,8 +5,8 @@ cd /home/user
 
 if [ "$#" -eq 0 ]; then
   bash /home/user/scripts/method.sh \
-    --num-samples 4 \
-    --num-agents 48 \
+    --num-samples 8 \
+    --num-agents 64 \
     --time-limit 10 \
     --max-episode-steps 512
 else
