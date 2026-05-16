@@ -22,6 +22,7 @@
 
 - Core claim reproduced at compact scale: LaGAT improves mean normalized sum-of-costs over LaCAM3 while maintaining the same success rate.
 - `scripts/reproduce.sh` runs the method and evaluator end-to-end, and `scripts/evaluate.sh` can be rerun standalone on `scoring/raw_lagat_results.json`.
+- Next submitted job will probe a denser 64-agent warehouse setting and write `scoring/raw_lagat_results_64_agents.json` without overwriting the confirmed `scores.json` artifact.
 
 ## Deviations from Paper
 
@@ -32,5 +33,5 @@
 
 ## Remaining
 
-- Higher milestones would require larger or additional settings, such as 64+ agents, more seeds, or the paper's additional map families/ablations.
+- Higher milestones would require successful larger or additional settings, such as the pending 64-agent dense warehouse run, more seeds, or the paper's additional map families/ablations.
 - The current packaged environment is usable for future agents to improve the same dense warehouse target.

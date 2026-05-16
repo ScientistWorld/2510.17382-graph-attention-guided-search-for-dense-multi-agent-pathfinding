@@ -1,8 +1,16 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
+### [2026-05-16 22:42] - core_claim
+- Ran the official LaGAT C++/Torch solver through `method/run_lagat_experiment.py` on compact dense warehouse MAPF instances.
+- Compared LaGAT against LaCAM3 on the same generated instances.
+- LaGAT achieved lower normalized sum-of-costs than LaCAM3 while preserving the same success rate, supporting the paper's central claim at compact scale.
+
+### [2026-05-16 23:10] - core_claim
+- Prepared an additional 64-agent dense warehouse job that writes to a separate raw artifact before updating official scores.
+
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Work is continuing beyond `core_claim`; no stop signal yet.
