@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-BASE_URL="https://github.com/proroklab/lagat/raw/main/checkpoints"
+BASE_URL="https://raw.githubusercontent.com/proroklab/lagat/main/checkpoints"
 OUT_DIR="data/downloads/lagat_checkpoints"
 
 mkdir -p \
