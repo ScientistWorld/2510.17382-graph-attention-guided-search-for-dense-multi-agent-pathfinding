@@ -18,3 +18,8 @@
 - Reviewed job `a46f084f-240`: PyTorch installed successfully and the job reached LaGAT's C++ build, but CMake failed because the CUDA-enabled PyTorch wheel requires CUDA toolkit discovery.
 - Switched setup to the CPU PyTorch wheel and made LaGAT remove stale build directories before reconfiguring CMake.
 - Resubmitting the full-method compact experiment; milestone remains `method_runs` until evaluation artifacts are written.
+
+### [2026-05-16 23:50] - method_runs
+- Reviewed job `59963639-f3b`: CPU PyTorch installed and CMake found Torch, but CMake returned nonzero after generating Makefiles due unresolved Torch imported-target generator expressions.
+- Updated the LaGAT build wrapper to proceed only when a Makefile was generated, so the subsequent `make` step can compile or fail with the real compiler/linker error.
+- Resubmitting the same full-method compact experiment.

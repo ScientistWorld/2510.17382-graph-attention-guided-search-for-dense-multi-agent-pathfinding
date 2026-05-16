@@ -41,7 +41,9 @@ if not os.path.exists(lib_path):
     cmd_env = os.environ.copy()
     cmd_env["Torch_DIR"] = torch_dir
 
-    subprocess.run(cmake_cmd, check=True, cwd=calling_script_dir, env=cmd_env)
+    cmake_result = subprocess.run(cmake_cmd, check=False, cwd=calling_script_dir, env=cmd_env)
+    if cmake_result.returncode != 0 and not (lib_path.parent / "Makefile").exists():
+        raise subprocess.CalledProcessError(cmake_result.returncode, cmake_cmd)
     subprocess.run(make_cmd, check=True, cwd=calling_script_dir, env=cmd_env)
 
 DEFAULT_TMP = os.path.join(os.path.dirname(__file__), "tmp")

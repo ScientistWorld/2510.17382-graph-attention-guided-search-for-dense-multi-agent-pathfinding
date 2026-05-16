@@ -14,6 +14,7 @@
 - A new compute job is prepared to run `LaGAT` versus `LaCAM3` on the same compact dense warehouse instances.
 - The first full-method submission did not reach the planner: setup imported a broken PyTorch install from an incompatible container/Python stack. The container has been adjusted to a Python 3.11 base so the CUDA 12.1 PyTorch wheel can install cleanly.
 - The next submission reached LaGAT's C++ build, but Torch's CUDA CMake configuration required a CUDA toolkit path not available in the runtime container. The environment now installs the CPU PyTorch wheel so the official C++ solver can build without CUDA-toolkit headers; this preserves the search algorithm and quality metrics while avoiding a speed-only dependency.
+- Job `59963639-f3b` confirmed CPU PyTorch installs and Torch is discovered by CMake. CMake still exits nonzero after generating Makefiles because the PyTorch wheel emits unresolved imported-target generator expressions during validation. The wrapper now continues only when a usable Makefile exists, then lets `make` be the deciding build step.
 
 ## Current Job Plan
 
@@ -22,6 +23,7 @@
 - Validate `scoring/scores.json` against `scoring/reference.json`.
 - Smoke-test the rebuilt container first; this remains a `method_runs` submission until real scores are produced.
 - Rebuild LaGAT from a clean CMake directory on each missing-library import to avoid stale failed configuration caches.
+- Retry the same compact experiment with the tolerant CMake wrapper; if `make` fails, inspect the compiler/linker error directly.
 
 ## Deviations from Paper
 
