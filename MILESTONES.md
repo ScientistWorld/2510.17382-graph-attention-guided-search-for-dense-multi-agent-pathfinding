@@ -64,4 +64,4 @@
 - Verified every checkpoint URL in `scripts/download.sh` with `curl -I -L --fail` and restored `core_claim_plus` based on the completed 48-, 64-, and 80-agent compact dense warehouse runs.
 
 ## Stop Justification
-- Final verification complete. The workspace is packaged and ready for gym use at `core_claim_plus`; higher milestones would require broader paper-scale settings.
+- Completed at milestone `core_claim_plus`.
