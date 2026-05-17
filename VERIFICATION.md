@@ -2,38 +2,38 @@
 
 ## Initial Assessment
 
-The workspace already contained a working compact reproduction at milestone `core_claim_plus`. The method runner uses the vendored paper implementation to compare the reproduced planner against the search baseline on identical dense warehouse instances, and the official score shows lower normalized sum-of-costs for the reproduced method while preserving full success rate.
+The workspace started with a compact LaGAT reproduction at `core_claim_plus`, but the latest continuation state had temporarily downgraded the milestone to `core_claim` while the scoring names and normalization contract were being audited. The underlying method artifact was still the completed 80-agent dense warehouse run where the paper method outperformed the baseline on initial-solution normalized sum-of-costs with the same success rate.
 
-The claimed milestone is justified at compact scale: successful jobs are documented for 48, 64, and 80 agents. The official scored artifact uses the 80-agent setting. Higher-density 96-agent and 128-agent CPU-only probes failed and are documented as exploratory, not promoted to the official score.
+The claimed `core_claim_plus` milestone is justified at compact scale: completed jobs are documented for 48, 64, and 80 agents, and the official score uses the 80-agent artifact. Higher-density 96-agent and 128-agent CPU-only probes failed and remain documented as exploratory results, not promoted to the official score.
 
 ## Issues Found
 
-- Minor: `briefing/evaluation.md` described paper-specific methods, ablations, and training components. This leaked solution details into a method-agnostic problem file.
-- Minor: `scoring/DIRECTION.md` described architecture and integration details from the paper instead of only defining the allowed research direction.
-- Minor: `scoring/CONSTRAINTS.md` named the current method runner path as the fixed generator source, which was unnecessarily solution-specific.
-- Cosmetic: `eval/aggregate_lagat.py` and the current `scores.json` description included method implementation details even though the evaluator itself was method-independent.
+- Minor: train/test score files included extra metrics not declared in `reference.json`, which made `python validate.py --compare` fail.
+- Minor: `scripts/download.sh` stored a base GitHub URL that was not itself fetchable, making URL verification ambiguous even though the constructed checkpoint file URLs were valid.
+- Minor: `PROGRESS.md`, `MILESTONES.md`, and `CHECKLIST.md` still described the temporary downgrade and an obsolete pending regeneration step.
+- Cosmetic: one method-family phrase in `briefing/problem.md` and one target description in `scoring/TARGETS.md` were more solution-specific than needed for from-scratch agents.
 
 ## Fixes Applied
 
-- Rewrote `briefing/evaluation.md` as a method-agnostic evaluation contract: metrics, current scored protocol, and raw artifact schema.
-- Rewrote `scoring/DIRECTION.md` to define the dense MAPF research direction without exposing architecture, training recipe, or paper-specific modules.
-- Updated `scoring/CONSTRAINTS.md` to state task-level constraints and the generic raw-artifact output contract.
-- Updated `eval/aggregate_lagat.py` and regenerated `scores.json` so the evaluator description is task-oriented.
+- Trimmed `eval/train/evaluate.py` and `eval/test/evaluate.py` so train/test scores emit only the official scored metrics: `soc_normalized` and `success_rate`.
+- Rewrote `scripts/download.sh` to contain only concrete checkpoint file URLs, then verified each with `curl -I -L --fail`.
+- Regenerated `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json`.
+- Updated `briefing/problem.md`, `scoring/TARGETS.md`, `CHECKLIST.md`, `PROGRESS.md`, and `MILESTONES.md` so they match the final `dense_warehouse_initial_solution` scoring contract and restored `core_claim_plus`.
 
 ## Checks Performed
 
+- `bash scripts/evaluate.sh` works standalone and rewrites `scoring/scores.json` from the raw method artifact.
+- `bash scripts/evaluate_train.sh` and `bash scripts/evaluate_test.sh` produce aligned train/test method keys from the same raw artifact without rerunning the method.
 - `python validate.py --compare` passes.
-- `bash scripts/evaluate.sh` works standalone and rewrites `scoring/scores.json` from `scoring/raw_lagat_results.json`.
-- `python -m py_compile` passes for the evaluator and method runner Python files.
-- Download URLs in `scripts/download.sh` return HTTP 200 with `curl -I -L --max-time 15`.
-- No `shared/` references appear in committed method, eval, baseline, scripts, data, or environment code.
+- `python -m py_compile eval/aggregate_lagat.py eval/train/evaluate.py eval/test/evaluate.py method/run_lagat_experiment.py` passes.
+- Every checkpoint URL in `scripts/download.sh` returns OK under `curl -I -L --max-time 15 --fail`.
+- No `shared/` references appear in committed method, eval, baseline, scripts, data, environment, scoring, or briefing files.
 - `eval/` and `data/` do not import from `method/`.
-- Train/test artifacts are complete, use distinct train/test evaluator paths, slice the existing raw artifact without rerunning the method, and have matching method keys with comparable non-identical scores.
 - No scored metric measures wall-clock speed or deviation from paper values.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym in both improve and from-scratch modes. The problem and evaluation documentation are now method-agnostic, the scoring contract measures path quality plus solve reliability, and the evaluator is reusable for any method that writes the expected raw artifact.
+The workspace is ready to serve as a research gym in both improve and from-scratch modes. The method-agnostic problem and evaluation files describe the task and scoring without architecture or training-recipe leakage, the scoring contract measures both path quality and reliability, and the evaluator is reusable for any planner that writes the expected raw artifact.
 
 - Milestone: core_claim_plus
 - Ready for gym use: yes

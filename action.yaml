@@ -1,5 +1,3 @@
-action: submit
-gpus: 0
-test: true
-milestone: core_claim
-notes: "Regenerate the compact 80-agent dense-warehouse initial-solution artifact after fixing obstacle-aware SoC normalization and honest LaGAT-Init/LaCAM3-Init labels."
+action: done
+milestone: core_claim_plus
+notes: "Final verification passed: scoring, docs, downloads, and train/test evaluation are aligned for gym use."

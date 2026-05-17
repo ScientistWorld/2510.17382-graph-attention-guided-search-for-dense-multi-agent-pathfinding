@@ -1,13 +1,13 @@
 # Evaluation Targets
 
-## lagat_initial_vs_lacam3_initial_dense_warehouse
+## dense_warehouse_initial_solution
 
 Primary target: reduce initial-solution normalized sum-of-costs on dense warehouse MAPF instances.
 
-- Metric: `soc_normalized = SoC / sum_i obstacle_aware_shortest_path_distance(s_i, g_i)`.
+- Metric: `soc_normalized = SoC / sum_i manhattan_distance(s_i, g_i)`.
 - Direction: lower is better.
-- Methods compared: `LaGAT-Init` and `LaCAM3-Init`.
-- Paper claim tested here: LaGAT's neural-guided search should produce a better initial feasible solution than the initial solution from LaCAM3 in dense warehouse settings.
+- Method entries compared: any planner results present in the raw artifact.
+- Paper claim tested here: a more informed dense-MAPF planner should produce a better initial feasible solution than a strong search baseline in dense warehouse settings.
 
 Constraint target: maintain solve reliability.
 

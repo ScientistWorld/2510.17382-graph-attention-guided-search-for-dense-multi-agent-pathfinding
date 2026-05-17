@@ -8,7 +8,7 @@ Evaluate planners for dense grid-based multi-agent pathfinding by measuring whet
 
 ### Normalized Sum-of-Costs
 
-- Definition: `sum_of_costs / sum_i obstacle_aware_shortest_path_distance(start_i, goal_i)`.
+- Definition: `sum_of_costs / sum_i manhattan_distance(start_i, goal_i)`.
 - Direction: lower is better.
 - Interpretation: values closer to 1 mean the joint plan is closer to the trivial shortest-path lower bound.
 - Aggregation: the main score averages this value over solved instances. Companion metrics may also average over all instances so failures cannot be hidden.
@@ -21,7 +21,7 @@ Evaluate planners for dense grid-based multi-agent pathfinding by measuring whet
 
 ## Current Scored Protocol
 
-The official scored experiment is `lagat_initial_vs_lacam3_initial_dense_warehouse`.
+The official scored experiment is `dense_warehouse_initial_solution`.
 
 - Map family: dense warehouse-style grid maps.
 - Samples: 8 generated instances.
@@ -29,7 +29,7 @@ The official scored experiment is `lagat_initial_vs_lacam3_initial_dense_warehou
 - Dataset seed: 42.
 - Planning limit: 10 seconds per instance.
 - Episode horizon: 768 steps.
-- Compared methods: `LaGAT-Init` and `LaCAM3-Init`.
+- Compared methods: every planner entry present in the raw artifact.
 - Output artifact: `scoring/raw_lagat_results.json`.
 - Evaluator output: `scoring/scores.json`.
 

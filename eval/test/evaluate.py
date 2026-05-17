@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 
-EXPERIMENT_NAME = "lagat_initial_vs_lacam3_initial_dense_warehouse"
+EXPERIMENT_NAME = "dense_warehouse_initial_solution"
 SLICE_NAME = "test"
 
 
@@ -56,20 +56,11 @@ def _aggregate(instances: list[dict[str, Any]]) -> dict[str, float]:
 
     successes = [instance for instance in instances if bool(instance.get("success"))]
     soc_pool = successes if successes else instances
-    soc_values = [_require_numeric(instance, "soc_normalized") for instance in instances]
 
     return {
         "success_rate": float(sum(1 for instance in instances if instance.get("success")) / len(instances)),
-        "partial_success_rate": _mean(
-            [_require_numeric(instance, "partial_success_rate") for instance in instances]
-        ),
         "soc_normalized": _mean(
             [_require_numeric(instance, "soc_normalized") for instance in soc_pool]
-        ),
-        "soc_normalized_all": _mean(soc_values),
-        "worst_soc_normalized": max(soc_values),
-        "mean_makespan": _mean(
-            [_require_numeric(instance, "makespan") for instance in instances]
         ),
     }
 

@@ -6,7 +6,7 @@ How to find high-quality collision-free paths for multiple agents on a grid map,
 
 ## Why It Matters
 
-Multi-agent pathfinding is fundamental to warehouse automation, robot swarms, and video game AI. Dense scenarios with many agents in tight spaces are computationally hard — traditional search methods scale poorly, while pure neural policies lack reliability.
+Multi-agent pathfinding is fundamental to warehouse automation, robot swarms, and video game AI. Dense scenarios with many agents in tight spaces are computationally hard because a planner must maintain reliability while still finding low-cost paths under a short budget.
 
 ## Success Criteria
 

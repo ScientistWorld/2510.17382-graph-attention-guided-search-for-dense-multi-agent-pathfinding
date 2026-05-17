@@ -6,7 +6,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-BASE_URL="https://raw.githubusercontent.com/proroklab/lagat/main/checkpoints"
 OUT_DIR="data/downloads/lagat_checkpoints"
 
 mkdir -p \
@@ -22,11 +21,11 @@ fetch() {
   fi
 }
 
-fetch "$BASE_URL/magat_plus_pretrained/195.pt" \
+fetch "https://raw.githubusercontent.com/proroklab/lagat/main/checkpoints/magat_plus_pretrained/195.pt" \
   "$OUT_DIR/magat_plus_pretrained/195.pt"
-fetch "$BASE_URL/magat_plus_dense_warehouse_finetuned/51.pt" \
+fetch "https://raw.githubusercontent.com/proroklab/lagat/main/checkpoints/magat_plus_dense_warehouse_finetuned/51.pt" \
   "$OUT_DIR/magat_plus_dense_warehouse_finetuned/51.pt"
-fetch "$BASE_URL/compiled/magat_plus_dense_warehouse_finetuned_epoch_51.pt" \
+fetch "https://raw.githubusercontent.com/proroklab/lagat/main/checkpoints/compiled/magat_plus_dense_warehouse_finetuned_epoch_51.pt" \
   "$OUT_DIR/compiled/magat_plus_dense_warehouse_finetuned_epoch_51.pt"
 
 echo "Downloaded LaGAT checkpoints into $OUT_DIR"

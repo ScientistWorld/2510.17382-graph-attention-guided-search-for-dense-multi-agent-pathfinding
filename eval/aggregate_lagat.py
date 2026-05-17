@@ -61,7 +61,7 @@ def main() -> None:
 
     scores = {
         "experiments": {
-            "lagat_initial_vs_lacam3_initial_dense_warehouse": {
+            "dense_warehouse_initial_solution": {
                 "description": (
                     "Compact dense-warehouse MAPF initial-solution comparison: "
                     "evaluate path quality and solve reliability for each method "

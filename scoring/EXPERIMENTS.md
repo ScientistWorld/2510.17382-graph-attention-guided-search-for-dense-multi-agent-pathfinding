@@ -1,6 +1,6 @@
 # Experiment Overview
 
-## lagat_initial_vs_lacam3_initial_dense_warehouse
+## dense_warehouse_initial_solution
 
 This experiment tests whether a planner can find shorter initial collision-free paths than a strong search baseline on tightly packed warehouse-style MAPF instances. Both planners receive the same generated maps, starts, goals, time budget, and episode horizon. The benefit metric is normalized sum-of-costs on solved instances; the constraint metric is success rate.
 

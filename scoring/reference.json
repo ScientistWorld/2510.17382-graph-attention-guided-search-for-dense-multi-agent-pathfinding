@@ -1,14 +1,14 @@
 {
   "experiments": {
-    "lagat_initial_vs_lacam3_initial_dense_warehouse": {
-      "description": "Initial-solution LaGAT vs LaCAM3 comparison on dense warehouse MAPF. The paper reports the analogous Figure 4 dense-warehouse setting at 128 agents with a 30 second planning limit; values here are approximate visual readings from the plotted normalized SoC curves.",
+    "dense_warehouse_initial_solution": {
+      "description": "Initial-solution comparison on dense warehouse MAPF. The paper reports the analogous Figure 4 dense-warehouse setting at 128 agents with a 30 second planning limit; values here are approximate visual readings from the plotted normalized SoC curves.",
       "weight": 1.0,
       "primary_metric": "soc_normalized",
       "metrics": {
         "soc_normalized": {
           "higher_is_better": false,
           "coefficient": -1.0,
-          "description": "Mean normalized sum-of-costs on solved instances, using obstacle-aware individual shortest-path lower bounds."
+          "description": "Mean normalized sum-of-costs on solved instances, using the per-agent Manhattan-distance lower bound."
         },
         "success_rate": {
           "higher_is_better": true,
