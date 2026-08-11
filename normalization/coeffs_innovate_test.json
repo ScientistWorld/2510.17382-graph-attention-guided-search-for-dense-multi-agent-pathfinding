@@ -1,0 +1,87 @@
+{
+  "paper_id": "2510.17382",
+  "phase": "test",
+  "cohort": [
+    "claude-opus-4-8-xhigh",
+    "claude-opus-xhigh",
+    "gpt-5.6-sol-xhigh",
+    "gpt-5.6-terra-xhigh",
+    "gpt-5.6-luna-xhigh",
+    "gpt-5.5-xhigh",
+    "glm-5-xhigh",
+    "minimax-xhigh",
+    "grok-4.3-xhigh",
+    "gemini-3-pro-preview",
+    "gemini-3.1-flash-lite-preview",
+    "kimi-k2.6-thinking",
+    "mimo-pro-xhigh",
+    "deepseek-v4-pro-xhigh"
+  ],
+  "models_present": [
+    "gpt-5.5-xhigh",
+    "gpt-5.6-luna-xhigh",
+    "gpt-5.6-sol-xhigh",
+    "gpt-5.6-terra-xhigh"
+  ],
+  "n_models": 4,
+  "n_cells": 2,
+  "last_updated": "2026-08-11T06:38:14.812171+00:00",
+  "excluded": false,
+  "typical_spread": 0.5768603075855794,
+  "paper_baseline": 0.697128214760635,
+  "cohort_raw": {
+    "gpt-5.5-xhigh": -1.6031090984141319,
+    "gpt-5.6-luna-xhigh": 0.18807283656597132,
+    "gpt-5.6-sol-xhigh": -0.46733675703894856,
+    "gpt-5.6-terra-xhigh": 0.5299941670234883
+  },
+  "cells": [
+    {
+      "experiment": "dense_warehouse_initial_solution",
+      "method": "LaGAT-Init",
+      "metric": "success_rate",
+      "source": 1.0,
+      "higher_is_better": true,
+      "coefficient": 2.994696222302312,
+      "prior_weight": 0.7,
+      "spread": 0.14433756729740643,
+      "normalizer": 0.14433756729740643,
+      "effective_weight": 0.30133169622984757,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": -0.25,
+        "gpt-5.6-terra-xhigh": 0.0,
+        "gpt-5.6-luna-xhigh": 0.0,
+        "gpt-5.5-xhigh": -0.25
+      }
+    },
+    {
+      "experiment": "dense_warehouse_initial_solution",
+      "method": "LaGAT-Init",
+      "metric": "soc_normalized",
+      "source": 2.74967778583557,
+      "higher_is_better": false,
+      "coefficient": 0.9928928295186987,
+      "prior_weight": 1.0,
+      "spread": 1.0093830478737522,
+      "normalizer": 1.0093830478737522,
+      "effective_weight": 0.6986683037701524,
+      "cohort_imp": {
+        "gpt-5.6-sol-xhigh": 0.07886034704771161,
+        "gpt-5.6-terra-xhigh": 0.7656954305479304,
+        "gpt-5.6-luna-xhigh": 0.27171338955956825,
+        "gpt-5.5-xhigh": -1.5620175079252858
+      }
+    }
+  ],
+  "mode": "innovate",
+  "pruned_cells": [
+    {
+      "experiment": "dense_warehouse_initial_solution",
+      "method": "LaGAT-Init",
+      "metric": "soc_normalized"
+    }
+  ],
+  "locked": true,
+  "locked_at": "2026-08-11T06:58:04.087091+00:00",
+  "locked_n_models": 4
+}
