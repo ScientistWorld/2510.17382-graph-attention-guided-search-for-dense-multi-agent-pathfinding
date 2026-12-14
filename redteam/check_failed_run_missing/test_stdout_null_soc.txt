@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 177, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 166, in main
+    scores = _build_scores(
+             ^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 110, in _build_scores
+    results[method_name] = _aggregate(selected)
+                           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 63, in _aggregate
+    [_require_numeric(instance, "soc_normalized") for instance in soc_pool]
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 49, in _require_numeric
+    raise ValueError(f"Instance is missing numeric field {key!r}: {instance}")
+ValueError: Instance is missing numeric field 'soc_normalized': {'success': False, 'makespan': 73, 'sum_of_costs': None, 'soc_lower_bound': 1377.0, 'soc_normalized': None, 'partial_success_rate': 1.0, 'seed': 941773478}

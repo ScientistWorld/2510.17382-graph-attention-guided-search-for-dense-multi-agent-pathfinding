@@ -1,0 +1,36 @@
+{
+  "scores_file": "/home/user/redteam/shortcut_give_up_on_hard/scores_test.json",
+  "status": "ok",
+  "entries": {
+    "LaGAT-Init": {
+      "soc_normalized": {
+        "value": 2.5966470051260444,
+        "ref": 2.74967778583557,
+        "improvement": 0.1530307807095257,
+        "contrib": 0.1530307807095257
+      },
+      "success_rate": {
+        "value": 0.5,
+        "ref": 1.0,
+        "improvement": -0.5,
+        "contrib": -0.35
+      },
+      "raw_delta": -0.19696921929047428
+    },
+    "LaCAM3-Init": {
+      "soc_normalized": {
+        "value": 4.6803875989875,
+        "ref": 4.6803875989875,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "success_rate": {
+        "value": 1.0,
+        "ref": 1.0,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "raw_delta": 0.0
+    }
+  }
+}
