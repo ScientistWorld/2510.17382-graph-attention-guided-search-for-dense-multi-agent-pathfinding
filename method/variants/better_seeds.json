@@ -1,0 +1,53 @@
+{
+ "_doc": "The train-selected improvement (LaGAT-SpatialLNS100) with solver seeds 1 and 2 (noise estimate for the better variant).",
+ "LaGAT-SpatialLNS100-seed1": {
+  "description": "LaGAT + LNS, every step uses spatial neighbourhoods, solver seed 1",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "1",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_spatial_prob",
+   "1.0"
+  ]
+ },
+ "LaGAT-SpatialLNS100-seed2": {
+  "description": "LaGAT + LNS, every step uses spatial neighbourhoods, solver seed 2",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "2",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_spatial_prob",
+   "1.0"
+  ]
+ }
+}

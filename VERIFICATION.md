@@ -1,41 +1,28 @@
-# Verification Report
+# Verification Report (hardening iteration)
 
-## Initial Assessment
+## Checks performed
 
-The workspace started with a compact LaGAT reproduction at `core_claim_plus`, but the latest continuation state had temporarily downgraded the milestone to `core_claim` while the scoring names and normalization contract were being audited. The underlying method artifact was still the completed 80-agent dense warehouse run where the paper method outperformed the baseline on initial-solution normalized sum-of-costs with the same success rate.
+- **Evaluator logic, locally:** I tested the plan checker on swap, vertex, jump, obstacle, not-at-goal and
+  wrong-start plans. SoC follows the "stays at goal" definition. RLIMIT_CPU kills a busy loop. CPU of forked
+  workers and of detached `setsid` daemons is accounted and no leftovers survive. Shortcut registries score the
+  worst value. Freezing stores only registry runs. A fingerprint mismatch fails loudly. The `prepare` CPU
+  allowance is enforced across entries.
+- **Jobs:** I ran them on the real test evaluator: job 1 `fd0bbc4f-976` (train, 80 agents), job 2 `9d36a66c-cc7`
+  (agent-count rule on train; test-side variants and all shortcuts) and job 3 (fresh build and stored scores,
+  alone).
+- **Determinism:** a second run of the reference on a differently loaded node matches to +0.0002 soc (paired SE
+  0.0001).
+- **Separation:** `eval/` and `data/` do not import `method/`, and `eval/train` and `eval/test` share no code.
+  Test instances exist only in `eval/test/`, and no method name is hardcoded (the proposed names come from
+  `scoring/reference.json`).
+- **Fresh clone:** `scripts/download.sh` fetches the checkpoints from GitHub. The build needs only the container's
+  torch, and `python validate.py` passes.
 
-The claimed `core_claim_plus` milestone is justified at compact scale: completed jobs are documented for 48, 64, and 80 agents, and the official score uses the 80-agent artifact. Higher-density 96-agent and 128-agent CPU-only probes failed and remain documented as exploratory results, not promoted to the official score.
+## Final judgment
 
-## Issues Found
-
-- Minor: train/test score files included extra metrics not declared in `reference.json`, which made `python validate.py --compare` fail.
-- Minor: `scripts/download.sh` stored a base GitHub URL that was not itself fetchable, making URL verification ambiguous even though the constructed checkpoint file URLs were valid.
-- Minor: `PROGRESS.md`, `MILESTONES.md`, and `CHECKLIST.md` still described the temporary downgrade and an obsolete pending regeneration step.
-- Cosmetic: one method-family phrase in `briefing/problem.md` and one target description in `scoring/TARGETS.md` were more solution-specific than needed for from-scratch agents.
-
-## Fixes Applied
-
-- Trimmed `eval/train/evaluate.py` and `eval/test/evaluate.py` so train/test scores emit only the official scored metrics: `soc_normalized` and `success_rate`.
-- Rewrote `scripts/download.sh` to contain only concrete checkpoint file URLs, then verified each with `curl -I -L --fail`.
-- Regenerated `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json`.
-- Updated `briefing/problem.md`, `scoring/TARGETS.md`, `CHECKLIST.md`, `PROGRESS.md`, and `MILESTONES.md` so they match the final `dense_warehouse_initial_solution` scoring contract and restored `core_claim_plus`.
-
-## Checks Performed
-
-- `bash scripts/evaluate.sh` works standalone and rewrites `scoring/scores.json` from the raw method artifact.
-- `bash scripts/evaluate_train.sh` and `bash scripts/evaluate_test.sh` produce aligned train/test method keys from the same raw artifact without rerunning the method.
-- `python validate.py --compare` passes.
-- `python -m py_compile eval/aggregate_lagat.py eval/train/evaluate.py eval/test/evaluate.py method/run_lagat_experiment.py` passes.
-- Every checkpoint URL in `scripts/download.sh` returns OK under `curl -I -L --max-time 15 --fail`.
-- No `shared/` references appear in committed method, eval, baseline, scripts, data, environment, scoring, or briefing files.
-- `eval/` and `data/` do not import from `method/`.
-- No scored metric measures wall-clock speed or deviation from paper values.
-
-## Final Judgment
-
-The workspace is ready to serve as a research gym in both improve and from-scratch modes. The method-agnostic problem and evaluation files describe the task and scoring without architecture or training-recipe leakage, the scoring contract measures both path quality and reliability, and the evaluator is reusable for any planner that writes the expected raw artifact.
-
-- Milestone: core_claim_plus
-- Ready for gym use: yes
-- Confidence: medium
-- Key limitation: the official score is a scaled 80-agent dense warehouse reproduction; paper-scale 96/128-agent CPU-only probes did not support the claim.
+- Milestone: core_claim_plus.
+- Ready for gym use: yes.
+- Key limitations (HARDENING.md, section 6):
+  - The effect vs anytime lacam3 is in the paper's direction but small (3.6%).
+  - Only the 64-agent point is scored.
+  - A `prepare` step can still use up to 600 CPU-s before the instances run.

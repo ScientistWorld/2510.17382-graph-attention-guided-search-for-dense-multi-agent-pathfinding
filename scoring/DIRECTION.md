@@ -2,21 +2,36 @@
 
 ## Research Problem
 
-Improve dense multi-agent pathfinding on grid maps: find collision-free paths for many agents in constrained layouts while keeping the total path cost low and the solve rate high.
+Improve dense multi-agent pathfinding on a fixed warehouse grid: within a fixed
+CPU-time budget per instance, return collision-free joint plans whose sum-of-costs is
+as close as possible to the shortest-path lower bound, without ever failing an
+instance.
 
 ## Allowed Direction
 
-Future agents should work within the MAPF planning problem and compete on the fixed dense-warehouse evaluation contract. Valid improvements include better path selection, better conflict handling, better use of instance structure, improved learning-based guidance, better search prioritization, or other planner changes that preserve the same input/output task and constraints.
+Any planner that respects the solver contract and the budget. Examples:
+- better initial search;
+- better guidance or learned policies;
+- better conflict handling;
+- better refinement of a feasible plan;
+- better use of the budget between finding and improving a plan;
+- more efficient implementations.
+
+Learned components may be trained offline on instances you generate yourself
+(`data/dense_warehouse.py`) or on the train slice. Training compute is not part of the
+per-instance budget, but inference is.
 
 ## Out of Scope
 
-- Changing the map generator, seed set, agent count, timeout, or episode horizon for the existing experiment name.
-- Relaxing vertex or edge collision constraints.
-- Reporting only easy instances or dropping failures.
-- Optimizing wall-clock speed as a scored metric.
-- Using paid APIs or external services at evaluation time.
-- Hardcoding actions, paths, seeds, scores, or paper-reported values.
+- Changing the map, instances, agent count, budget, horizon or plan checks of the
+  existing experiment.
+- Relaxing collision constraints, or reporting results instead of plans.
+- Using the held-out test instances or the frozen baseline rows. Solving instances
+  inside `prepare`, or reusing solutions across runs.
+- GPUs, paid APIs or remote services at evaluation time.
 
 ## Extension Guidance
 
-New experiments may be added for additional map families, agent counts, or ablations, but they should use new experiment names and must include both a path-quality metric and a reliability constraint metric.
+New settings (other maps, agent counts or budgets) belong under new experiment names.
+Each must have both a path-quality metric and a reliability metric, and its evaluator
+must check the plans itself.

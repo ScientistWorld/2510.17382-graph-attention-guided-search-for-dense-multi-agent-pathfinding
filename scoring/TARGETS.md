@@ -1,20 +1,26 @@
 # Evaluation Targets
 
-## dense_warehouse_initial_solution
+## dense_warehouse_budgeted_solution
 
-Primary target: reduce initial-solution normalized sum-of-costs on dense warehouse MAPF instances.
+The only scored experiment. Scored on the hidden test (32 instances) and reported on the
+visible train slice (16 instances); `scoring/reference.json` holds weights and paper values.
 
-- Metric: `soc_normalized = SoC / sum_i manhattan_distance(s_i, g_i)`.
-- Direction: lower is better.
-- Method entries compared: any planner results present in the raw artifact.
-- Paper claim tested here: a more informed dense-MAPF planner should produce a better initial feasible solution than a strong search baseline in dense warehouse settings.
+**Benefit target: `soc_normalized`** (lower is better, coefficient 1.0)
+- SoC / Σ_i shortest-path distance, averaged over all instances. Failures count at
+  their worst value (1024 × agents / LB).
+- Paper claim tested: with the same 30 s deadline, the paper's planner (LaGAT with
+  refinement) returns cheaper final plans than anytime lacam3 on the Dense Warehouse
+  map (Fig. 4, 64 agents: ~1.6 vs ~3.3).
+- Gym reference (LaGAT + LNS, 30 CPU-s, CPU inference): test 1.392, train 1.355.
+  Anytime lacam3 under the same budget: test 1.444, train 1.434. LaCAM3's first
+  solution: test 3.396.
 
-Constraint target: maintain solve reliability.
+**Constraint target: `success_rate`** (higher is better, coefficient 0.5)
+- Fraction of instances with a valid collision-free plan within the CPU budget.
+- Paper claim: near-100% success on dense warehouse at these agent counts. Reference: 1.0 on
+  both slices. Baselines: 1.0.
 
-- Metric: `success_rate`.
-- Direction: higher is better.
-- Requirement: any improvement should preserve high success rate under the same timeout, agent count, map generator, and max episode steps.
-
-Paper setting: the corresponding Figure 4 comparison reports dense warehouse initial and final solution quality at 128 agents with a 30 second planning limit.
-
-Current scored setting: this workspace uses a scaled initial-solution version of the same comparison: 8 dense warehouse instances with 80 agents, dataset seed 42, a 10 second planning limit, and a 768-step episode horizon. The 96-agent and 128-agent CPU-only probes are documented in `PROGRESS.md` but are not promoted to the official score because they did not support the core claim.
+**Fixed for both:** map, the 64-agent instances, 30 CPU-s per instance for the
+solver's whole process tree, horizon 1024, and plan checking by the evaluator. The
+hidden test runs the registered solvers itself; nothing a solver reports about itself
+is scored.

@@ -63,5 +63,17 @@
 - Re-ran `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `python validate.py --compare`; all validation checks pass.
 - Verified every checkpoint URL in `scripts/download.sh` with `curl -I -L --fail` and restored `core_claim_plus` based on the completed 48-, 64-, and 80-agent compact dense warehouse runs.
 
+### [2026-12-18] - core_claim_plus (hardening iteration)
+- The hidden test now runs the registered solvers itself (`method/solvers.json`) on 32 held-out instances of the
+  paper's Dense Warehouse map. It runs them under a fixed 30 CPU-second budget per instance, enforced and accounted
+  over the whole process tree, and checks every plan. Scores are computed from the plans only. See HARDENING.md.
+- The scored criterion is now the paper's final solution at the deadline (Fig. 4): LaGAT + LNS against anytime
+  lacam3, at the paper's 64-agent point, normalized by the shortest-path lower bound.
+- Test: LaGAT + LNS 1.392 / 1.0. Anytime lacam3 1.444 / 1.0 (paired +0.052, se 0.018; LaGAT better on 22/32).
+  LaGAT-Init 2.400 vs LaCAM3-Init 3.396 (the paper's initial-solution claim). Without learned guidance: 3.141 / 0.969.
+- Milestone kept at `core_claim_plus`. The core claim (final solutions better than lacam3 under the same budget)
+  holds in the paper's direction. So do the initial-solution claim and the guidance ablation. The effect size vs
+  anytime lacam3 is much smaller than the paper's, and the deadlock-detection ablation is not visible.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim_plus` after the hardening iteration (HARDENING.md).

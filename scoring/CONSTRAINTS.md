@@ -2,15 +2,31 @@
 
 ## Fixed Evaluation
 
-- Use the same dense warehouse instance distribution and seed set as the scored artifact.
-- For the scored core experiment, keep dataset seed 42, 8 samples, 80 agents, a 10 second planning limit, and 768 max episode steps unless explicitly adding a separate experiment.
-- Report both `soc_normalized` and `success_rate`.
-- Do not score wall-clock runtime as an optimization target.
+- The map, the instances (`eval/train/instances.json`, and the held-out test set), the
+  64-agent count, the 30 CPU-second budget per instance, the 1024-step horizon and the
+  plan checks are fixed by `eval/`. Do not change them for the existing experiment name.
+- The budget covers every CPU-second of the solver's process tree (threads, child
+  processes, orphaned descendants). No GPU is available to the solver. Work done in
+  `prepare` is limited to 600 CPU-seconds in total; `prepare` is for building, not for
+  solving instances.
+- Both `soc_normalized` and `success_rate` are scored. A failed instance enters
+  `soc_normalized` at its worst value, so do not trade reliability for cost.
+- Wall-clock time is not a scored metric and does not limit the solver (except a
+  600 s hang backstop).
 
 ## Task Constraints
 
-Future work must solve the same collision-free MAPF task under the same generated instances, agent count, timeout, and episode horizon for a given experiment name. Improvements should not come from changing the task, loosening vertex or edge collision constraints, reducing the number of agents, using a different easier map generator, extending the planning budget, or selectively dropping hard instances.
+Solve the same MAPF task: every agent from its start to its goal, with no vertex or
+swap collisions and wait or 4-connected moves only. Improvements must not come from:
+- reading the held-out test instances or the frozen baseline rows;
+- caching solutions across runs;
+- exceeding the budget in any form (extra processes, work in `prepare`, GPUs or
+  remote services);
+- registering under the reserved baseline names (`LaCAM3`, `LaCAM3-Init`).
 
 ## Output Contract
 
-A method runner writes `/home/user/scoring/raw_lagat_results.json`. `scripts/evaluate.sh` reads that artifact and writes `/home/user/scoring/scores.json`; evaluation code must not import from `method/`.
+Register the planner in `method/solvers.json` (see `briefing/evaluation.md`). It must
+write the plan in lacam format (`solution=` followed by `t:(x,y),...` lines, every
+agent in scenario order) to the given output path. The evaluators in `eval/` never
+import `method/`.

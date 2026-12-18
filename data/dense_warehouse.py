@@ -33,7 +33,7 @@ import random
 from collections import deque
 from pathlib import Path
 
-NUM_AGENTS = 80
+NUM_AGENTS = 64
 MIN_DIST = 10
 
 # Upstream dense-warehouse parameters.

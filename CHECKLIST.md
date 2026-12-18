@@ -1,33 +1,24 @@
 # Reproduction Checklist
 
 ## Briefing
-- [x] `briefing/problem.md`
-- [x] `briefing/evaluation.md`
-- [x] `briefing/method.md`
-- [x] `briefing/overview.md`
+- [x] `briefing/problem.md`, `briefing/evaluation.md` (no method details)
+- [x] `briefing/method.md`, `briefing/overview.md`
 
 ## Scoring
-- [x] `scoring/reference.json`
-- [x] `scoring/TARGETS.md`
-- [x] `scoring/CONSTRAINTS.md`
-- [x] `scoring/DIRECTION.md`
-- [x] `scoring/EXPERIMENTS.md`
-- [x] `scoring/scores.json`, `scores_train.json`, and `scores_test.json` regenerated with the final scoring schema
+- [x] `scoring/reference.json` (paper readings; weights soc 1.0, success 0.5)
+- [x] `scoring/TARGETS.md`, `CONSTRAINTS.md`, `DIRECTION.md`, `EXPERIMENTS.md`
+- [x] `scoring/scores_train.json`, `scores_test.json`, `scores.json` (reference and frozen baselines only)
 
 ## Code
-- [x] Real LaGAT implementation vendored in `method/lagat_repo/`
-- [x] Compact full-method runner in `method/run_lagat_experiment.py`
-- [x] Method-agnostic artifact aggregator in `eval/aggregate_lagat.py`
-- [x] Download script for untracked checkpoints
+- [x] Official LaGAT and lacam3 vendored in `method/lagat_repo/`, with the gym patches marked `[gym patch]`
+- [x] Solver registry `method/solvers.json`; wrappers and build in `method/solvers/`
+- [x] Evaluators `eval/train/evaluate.py` and `eval/test/evaluate.py` (run, check, score)
+- [x] Instance generator `data/dense_warehouse.py`; fixed instance files in `eval/`
+- [x] `scripts/download.sh` (checkpoints from GitHub)
 
 ## Scripts
-- [x] `scripts/run.sh`
-- [x] `scripts/method.sh`
-- [x] `scripts/evaluate.sh`
-- [x] `scripts/reproduce.sh`
-- [x] `scripts/download.sh`
+- [x] `scripts/run.sh`, `reproduce.sh`, `baseline.sh`, `method.sh`
+- [x] `scripts/evaluate.sh`, `evaluate_train.sh`, `evaluate_test.sh`
 
-## Milestones
-- [x] `method_runs` from prior MAGAT+ execution path
-- [x] `core_claim`: LaGAT initial search beats LaCAM3 initial search on a compact dense warehouse experiment
-- [x] `core_claim_plus`: additional compact dense warehouse settings beyond the official score are documented
+## Hardening
+- [x] HARDENING.md (variants, shortcuts, reference, headroom, open issues)

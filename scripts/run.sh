@@ -1,6 +1,6 @@
 #!/bin/bash
-# Compute-job entrypoint. Current job: hardening job 2 (agent-count calibration on
-# train, then test-side reference / baselines / variants / shortcuts, official scores).
+# Compute-job entrypoint. Current job: hardening job 3 (final): reproduces the reference
+# end to end (scripts/reproduce.sh) alone, then extra hardening checks.
 set -uo pipefail
 cd /home/user
-bash scripts/hardening/job2.sh
+bash scripts/hardening/job3.sh

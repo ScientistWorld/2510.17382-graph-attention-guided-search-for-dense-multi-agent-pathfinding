@@ -1,4 +1,5 @@
 #!/bin/bash
+# HISTORICAL: ran on an intermediate state (it chose the agent count; eval/*/instances_n{64,72}.json were removed afterwards).
 # Hardening job 2 (CPU only). Decisions are pre-registered in scripts/hardening/choose.py
 # and use the train slice only.
 #   0. calibration on train at 64 and 72 agents -> choose the agent count

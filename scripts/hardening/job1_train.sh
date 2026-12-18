@@ -1,4 +1,5 @@
 #!/bin/bash
+# HISTORICAL: ran on an intermediate state of the gym (80 agents; files since removed). Kept for traceability.
 # Hardening job 1: everything on the visible train slice (16 instances).
 # Per-instance results are cached in tmp/eval_cache so a killed job resumes.
 set -uo pipefail

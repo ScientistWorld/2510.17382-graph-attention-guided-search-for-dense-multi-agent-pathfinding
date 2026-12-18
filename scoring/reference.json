@@ -1,7 +1,7 @@
 {
   "experiments": {
     "dense_warehouse_budgeted_solution": {
-      "description": "Dense Warehouse MAPF (the paper's 23x16 warehouse map, 80 agents, start/goal pairs at Manhattan distance >= 10) with a fixed per-instance budget of 30 CPU-seconds, the paper's 30 s deadline. Scored is the plan each planner returns within the budget (the paper's 'final solution at the deadline' criterion, Sec. 4.2, Fig. 4/5/8). The paper's method in this criterion is LaGAT followed by LNS refinement; its comparator is anytime lacam3. Scaled setting: 80 agents instead of 128 and 1 CPU core with CPU inference instead of a GPU, so the paper's numbers below are not on this gym's scale.",
+      "description": "Dense Warehouse MAPF on the paper's fixed warehouse map (16x23 warehouse in a 23x23 grid), 64 agents (the paper's smallest Dense Warehouse point), start/goal pairs at Manhattan distance >= 10, with a fixed budget of 30 CPU-seconds per instance for the solver's whole process tree (the paper's 30 s deadline). Scored is the plan each planner returns within the budget: the paper's 'final solution at the deadline' criterion (Sec. 4.2, Fig. 4). The paper's method under this criterion is LaGAT followed by LNS refinement; its comparator is anytime lacam3. Departure from the paper: CPU-only libtorch inference, single-threaded, instead of a GPU. The budget is CPU time, so scores do not depend on machine load.",
       "weight": 1.0,
       "primary_metric": "soc_normalized",
       "metrics": {
@@ -19,7 +19,7 @@
       "results": {
         "LaGAT": {
           "type": "proposed",
-          "soc_normalized": 1.9,
+          "soc_normalized": 1.6,
           "success_rate": 1.0
         },
         "LaCAM3": {
@@ -31,19 +31,46 @@
           "success_rate": 1.0
         }
       },
-      "_note_results": "Paper numbers are visual readings of Fig. 4 (Dense Warehouse, SoC/LB with the shortest-path LB, 30 s, GPU inference). The paper has no 80-agent point; LaGAT's 1.9 is the linear interpolation of its 64-agent (~1.6) and 96-agent (~2.3) readings. The paper reports near-100% success for both planners (Fig. 9). The baselines' paper SoC/LB values are kept only under _paper_readings: this gym's anytime lacam3 refines far more effectively at 80 agents than the paper's lacam3 curve (gym ~1.7 vs paper ~4.7 interpolated), so they are not on this gym's scale.",
+      "_note_results": "Paper numbers are visual readings of Fig. 4 (Dense Warehouse, SoC/LB with the shortest-path LB, 30 s, GPU inference) at its 64-agent point, which is this gym's agent count: LaGAT (30 s) ~1.6. The paper reports near-100% success for both planners at this density. The baselines' paper SoC/LB values are kept only under _paper_readings because they are not on this gym's scale: this gym's anytime lacam3 refines far more effectively under 30 CPU-s than the paper's lacam3 curve (gym 1.44 vs paper ~3.3 at 64 agents). Earlier iterations of this gym used 80 agents with the value 1.9 (interpolated); that setting was dropped because the CPU-only initial search ran into the budget on some instances (see HARDENING.md).",
       "_paper_readings": {
         "source": "Fig. 4, Dense Warehouse panel (approximate visual readings); Fig. 8 for the densest setting",
-        "LaGAT (30 s)": {"64_agents": 1.6, "96_agents": 2.3, "128_agents": 6.0},
-        "LaGAT-init": {"64_agents": 2.0, "96_agents": 3.5, "128_agents": 6.7},
-        "LaCAM3 (30 s)": {"64_agents": 3.3, "96_agents": 6.3, "128_agents": 15.0},
-        "LaCAM3-init": {"64_agents": 3.7, "96_agents": 8.3, "128_agents": 24.0},
-        "fig8_densest_dense_maps": {"lacam3_at_10s": 9.5, "lacam3_at_30s": 7.0, "LaGAT-init_at_10s": 5.0, "LaGAT_at_30s": 4.5}
+        "LaGAT (30 s)": {
+          "64_agents": 1.6,
+          "96_agents": 2.3,
+          "128_agents": 6.0
+        },
+        "LaGAT-init": {
+          "64_agents": 2.0,
+          "96_agents": 3.5,
+          "128_agents": 6.7
+        },
+        "LaCAM3 (30 s)": {
+          "64_agents": 3.3,
+          "96_agents": 6.3,
+          "128_agents": 15.0
+        },
+        "LaCAM3-init": {
+          "64_agents": 3.7,
+          "96_agents": 8.3,
+          "128_agents": 24.0
+        },
+        "fig8_densest_dense_maps": {
+          "lacam3_at_10s": 9.5,
+          "lacam3_at_30s": 7.0,
+          "LaGAT-init_at_10s": 5.0,
+          "LaGAT_at_30s": 4.5
+        }
       },
       "_superseded_readings": {
         "note": "Values recorded by earlier iterations for an experiment named dense_warehouse_initial_solution (described as Fig. 4 dense warehouse, 128 agents, initial solutions). They do not match the Fig. 4 Dense Warehouse panel (see _paper_readings) and are kept here unchanged for traceability only.",
-        "LaGAT-Init": {"soc_normalized": 1.65, "success_rate": 1.0},
-        "LaCAM3-Init": {"soc_normalized": 2.35, "success_rate": 1.0}
+        "LaGAT-Init": {
+          "soc_normalized": 1.65,
+          "success_rate": 1.0
+        },
+        "LaCAM3-Init": {
+          "soc_normalized": 2.35,
+          "success_rate": 1.0
+        }
       }
     }
   }

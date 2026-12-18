@@ -69,11 +69,12 @@ Detects when MAGAT+ causes livelocks/deadlocks:
 
 ### 6. LNS Refinement
 
-After initial solution:
-- Large Neighborhood Search selects agent subsets
-- Re-plan subset using LaCAM
-- Accept improvements
-- Run until time budget exhausted
+After the initial solution:
+- Large Neighborhood Search repeatedly selects a random subset of agents (1 to 30 agents, capped at N/4).
+- It removes their paths and replans them one after another with SIPP against the other agents' paths
+  (released code: `lacam/src/lns.cpp`).
+- It accepts the new paths if the subset's sum-of-costs does not increase.
+- It runs until the time budget is used up.
 
 ## Main Claims
 
@@ -82,3 +83,29 @@ After initial solution:
 **Secondary:** MAGAT+ alone achieves competitive success rates with fast inference
 
 **Ablation:** Each component (pre-training, fine-tuning, neural guidance, deadlock detection) contributes to overall performance
+
+## How the gym runs it
+
+`method/solvers.json` registers the paper's method as `LaGAT`. `method/solvers/lagat.sh` runs
+the vendored official C++ planner (`method/lagat_repo/lagat`, built by `method/solvers/build.sh`)
+with the released fine-tuned dense-warehouse checkpoint
+(`magat_plus_dense_warehouse_finetuned_epoch_51.pt`, fetched by `scripts/download.sh`):
+
+- deterministic preferences, solver seed 0, deadlock detection (default depth 3);
+- `--lns --plns_num_refiners 1`: one sequential LNS refiner;
+- `--cpu_clock`: the planner's deadline counts process CPU time (gym patch in `utils.cpp`),
+  with the libtorch thread pool set to 1 thread;
+- deadline = budget − 4 s, as a margin for model loading and writing the plan.
+
+No training is reproduced: the paper's pre-training and fine-tuning are replaced by its
+released checkpoint. Inference runs on the CPU (libtorch), not on a GPU.
+
+Variants used to check the gym (`method/variants/`):
+- `lagat_init.json`: initial solution only;
+- `ablations.json`: no deadlock detection, or no learned guidance;
+- `seeds.json`: solver seeds 1 and 2;
+- `candidates.json` / `better.json`: LNS neighbourhood variants via the gym flags
+  `--lns_spatial_prob` and `--lns_max_group`, whose defaults keep the original LNS.
+
+Shortcut audits are in `method/variants/shortcuts*.json`. Baselines are in
+`method/baseline_solvers.json` (lacam3, `method/lagat_repo/lacam3`, with a `--cpu-clock` patch).

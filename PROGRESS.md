@@ -1,47 +1,42 @@
 # Progress Report
 
-## What Works
+## Current state (hardening iteration, 2026-12-18)
 
-- Paper analyzed: the core claim is LaGAT search with MAGAT+ guidance and deadlock detection improves dense MAPF solution quality over LaCAM3.
-- The official LaGAT repository is vendored under `method/lagat_repo/`.
-- The active reproduction path now runs the full hybrid LaGAT C++/Torch solver via `method/run_lagat_experiment.py`, not only standalone MAGAT+.
-- `scripts/evaluate.sh` is method-agnostic: it reads `scoring/raw_lagat_results.json` and writes `scoring/scores.json` without importing `method/`.
-- `scripts/run.sh` runs the end-to-end compact reproduction before scoring the visible train and held-out test slices.
-- The active scoring target is now the initial-solution dense warehouse comparison, with honest method names `LaGAT-Init` and `LaCAM3-Init`.
+- **Scored experiment:** `dense_warehouse_budgeted_solution`. It uses the paper's fixed Dense Warehouse map, 64
+  agents, start/goal pairs at Manhattan distance ≥ 10, and 30 CPU-seconds per instance for the solver's whole
+  process tree, on CPU only. Metrics are `soc_normalized` (SoC / Σ shortest-path distance; failures at the worst
+  value) and `success_rate`.
+- **Evaluators:** `eval/train/evaluate.py` (16 visible instances) and `eval/test/evaluate.py` (32 held-out
+  instances, the hidden test). Both run every entry of `method/solvers.json` and check the plans. They
+  re-aggregate the frozen lacam3 baseline rows stored in `eval/{train,test}/baselines.json`.
+- **Paper's method:** `LaGAT`, the vendored official C++ planner (`method/lagat_repo/lagat`). It uses the released
+  fine-tuned MAGAT+ checkpoint, deadlock detection and sequential LNS refinement until the budget is used up
+  (`method/solvers/lagat.sh`).
+- **Results (test):**
 
-## Results Achieved
+  | method | soc_normalized | success |
+  |---|---|---|
+  | LaGAT + LNS | 1.392 | 1.0 |
+  | anytime lacam3 | 1.444 | 1.0 |
+  | LaGAT-Init | 2.400 | 1.0 |
+  | LaCAM3-Init | 3.396 | 1.0 |
 
-- Earlier standalone MAGAT+ scores were discarded because they did not run the full planner and did not support the paper's core claim.
-- The first full-method submission did not reach the planner: setup imported a broken PyTorch install from an incompatible container/Python stack. The container has been adjusted to a Python 3.11 base so the CUDA 12.1 PyTorch wheel can install cleanly.
-- The next submission reached LaGAT's C++ build, but Torch's CUDA CMake configuration required a CUDA toolkit path not available in the runtime container. The environment now installs the CPU PyTorch wheel so the official C++ solver can build without CUDA-toolkit headers; this preserves the search algorithm and quality metrics while avoiding a speed-only dependency.
-- Job `59963639-f3b` confirmed CPU PyTorch installs and Torch is discovered by CMake. CMake still exits nonzero after generating Makefiles because the PyTorch wheel emits unresolved imported-target generator expressions during validation. The wrapper now continues only when a usable Makefile exists, then lets `make` be the deciding build step.
-- Job `10f7a5de-692` compiled `liblagat.so` and ran LaGAT on all 4 dense warehouse instances, so the paper method now executes. The job failed only when the LaCAM3 baseline attempted to configure CMake with missing hardcoded `/usr/bin/gcc-11` and `/usr/bin/g++-11` paths.
-- Job `874b120c-a64` completed the compact 48-agent comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=1.9908`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=2.0228`.
-- Job `4109af5f-c17` completed an 8-instance 64-agent dense warehouse comparison. LaGAT achieved `success_rate=1.0` and `soc_normalized=2.1814`; LaCAM3 achieved `success_rate=1.0` and `soc_normalized=3.3963`.
-- Job `c42442bc-866` completed the official 8-instance 80-agent dense warehouse initial-solution comparison. With the declared Manhattan lower-bound normalization, LaGAT-Init achieved `success_rate=1.0` and `soc_normalized=2.7157`; LaCAM3-Init achieved `success_rate=1.0` and `soc_normalized=4.3579`.
-- Job `d07dc58c-a83` attempted 128 agents with the paper's 30 second planning limit but only a 1024-step episode horizon. LaGAT did not solve any instances, while LaCAM3 solved 5/8, so this result is recorded as a failed exploratory probe and is not promoted to `scores.json`.
-- Job `25b2334e-964` retried 128 agents with the official repository's 4096-step horizon. LaGAT still solved 0/8 under the 30 second planning limit on CPU-only inference, while LaCAM3 solved 8/8; this is recorded as a failed high-density probe and is not promoted to `scores.json`.
-- Job `1bae76e7-980` probed a 96-agent setting with the paper's 30 second planning limit. LaGAT solved 0/8 while LaCAM3 solved 8/8, so this is also recorded as a failed high-density CPU-only probe and is not promoted to `scores.json`.
+  Train: LaGAT 1.355, anytime lacam3 1.434. See HARDENING.md for variants, ablations, seeds and shortcuts.
+- **Reproduce:** `bash scripts/reproduce.sh`. It freezes the baselines, scores train, then scores test; the
+  planners are built by the evaluators' `prepare` step. `scripts/run.sh` runs it in a job.
 
-## Current Status
+## Deviations from the paper
 
-- The official scored artifact is `scoring/raw_lagat_results.json`, produced by the full LaGAT/LaCAM3 planner path on 8 dense warehouse instances with 80 agents, dataset seed 42, a 10 second planning limit, and a 768-step episode horizon.
-- The official experiment is `dense_warehouse_initial_solution`; `reference.json`, `scores.json`, `TARGETS.md`, and `EXPERIMENTS.md` use that same experiment name.
-- The scored methods are honestly labeled as initial-solution outputs: `LaGAT-Init` and `LaCAM3-Init`.
-- The final scoring schema contains a benefit metric (`soc_normalized`, lower is better) and a reliability constraint (`success_rate`, higher is better).
-- `scripts/reproduce.sh` runs the method and evaluator end-to-end, while `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, and `scripts/evaluate_test.sh` can be rerun standalone on existing artifacts.
-- Final verification on 2026-05-17 confirmed `python validate.py --compare` passes, all checkpoint URLs in `scripts/download.sh` resolve, and the milestone is `core_claim_plus`.
+- 64 agents (the paper's smallest Dense Warehouse point) rather than also 96/128. With CPU-only inference, the
+  initial search runs into the 30 s budget at 80+ agents (HARDENING.md, "Scale").
+- Inference uses CPU libtorch with one thread instead of a GPU. The budget is CPU time.
+- Fewer instances than the paper: 16 train and 32 test.
+- No training: the released fine-tuned checkpoint (epoch 51) is used.
+- Sequential LNS (one refiner) instead of the default 4 parallel refiners. Under a CPU-time budget, parallel
+  refiners only split the same compute.
 
-## Deviations from Paper
+## History
 
-- The scored core-claim job uses 80 agents and 8 instances instead of the paper's 128 agents and 32 instances.
-- The scored core-claim job uses a 10 second planner limit instead of the paper's 30 second limit.
-- The official score covers the initial-solution comparison, not the final 30-second LaGAT+LNS versus LaCAM3 anytime comparison.
-- The provided finetuned dense-warehouse TorchScript checkpoint is used instead of retraining MAGAT+ for 52 epochs.
-- The C++/Torch solver uses a CPU PyTorch wheel in this environment to avoid CUDA toolkit build requirements; this affects runtime, not the search procedure or quality metrics.
-
-## Remaining
-
-- Higher milestones would require successful larger or additional settings, such as a GPU-enabled build of the official C++/Torch stack, more seeds, or the paper's additional map families/ablations.
-- CPU-only probes at 96 and 128 agents failed under the paper's 30 second planning limit, so further CPU-only density sweeps are unlikely to improve the milestone without changing the environment.
-- The current packaged environment is usable for future agents to improve the same dense warehouse target.
+Earlier iterations scored LaGAT-Init vs LaCAM3-Init initial solutions at 80 agents, with a 10 s wall limit and a
+Manhattan lower bound, from method-written artifacts. REDTEAM.md showed that this test measured nothing the
+method did not report itself. The hardening iteration replaced it (HARDENING.md, MILESTONES.md).

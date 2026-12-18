@@ -1,7 +1,19 @@
 # Experiment Overview
 
-## dense_warehouse_initial_solution
+## dense_warehouse_budgeted_solution
 
-This experiment tests whether a planner can find shorter initial collision-free paths than a strong search baseline on tightly packed warehouse-style MAPF instances. Both planners receive the same generated maps, starts, goals, time budget, and episode horizon. The benefit metric is normalized sum-of-costs on solved instances; the constraint metric is success rate.
+This experiment asks whether a planner returns cheaper collision-free joint plans for
+dense warehouse MAPF instances than a strong search baseline, with the same fixed
+compute budget per instance. Every planner receives the same fixed map, the same
+64-agent instances and the same CPU-time budget. The evaluator itself checks each plan
+and computes its cost against the shortest-path lower bound.
 
-This is a scaled dense-warehouse slice of the paper's Figure 4 initial-solution claim. The paper reports the analogous dense setting at 128 agents and a 30 second planning limit; the current scored reproduction uses 8 generated warehouse instances with 80 agents, dataset seed 42, a 10 second planning limit, and a 768-step episode horizon.
+- **Benefit:** `soc_normalized`, the mean SoC/LB over all instances (lower is better).
+  It establishes how close to the lower bound a planner gets under the budget.
+- **Constraint:** `success_rate`, the fraction of instances with a valid plan within
+  the budget. A failed instance also enters `soc_normalized` at its worst value, so
+  quality cannot be bought by dropping hard instances or exceeding the budget.
+
+The baselines are anytime lacam3 (search plus refinement) and lacam3's first solution,
+both under the same budget. The paper's corresponding comparison is the Dense
+Warehouse panel of its Fig. 4, at the 64-agent point with a 30 s deadline.

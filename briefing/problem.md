@@ -2,43 +2,48 @@
 
 ## Research Question
 
-How to find high-quality collision-free paths for multiple agents on a grid map, where agents must navigate from their start positions to goal positions without colliding with each other? The challenge is especially acute in dense scenarios with many agents in constrained spaces.
+How can a planner find low-cost, collision-free paths for many agents packed into a
+constrained grid when it has a small, fixed compute budget per instance? In dense
+settings, a planner must first find any feasible joint plan, then improve it, all
+within the same budget.
 
 ## Why It Matters
 
-Multi-agent pathfinding is fundamental to warehouse automation, robot swarms, and video game AI. Dense scenarios with many agents in tight spaces are computationally hard because a planner must maintain reliability while still finding low-cost paths under a short budget.
-
-## Success Criteria
-
-A successful MAPF planner must:
-- Find collision-free paths for all agents (vertex and edge collision-free)
-- Minimize sum-of-costs (total travel time across all agents)
-- Handle dense scenarios reliably (near-100% success rate)
-- Run in real-time (within seconds, not minutes)
-- Scale to 100+ agents in constrained environments
+Multi-agent pathfinding underlies warehouse automation and robot fleets. Dense
+warehouses are hard: aisles are one cell wide, many agents must pass each other, and
+decisions are needed within seconds. Cheaper joint plans mean higher throughput,
+provided the planner still finds a plan every time.
 
 ## Formal Definition
 
 **Input:**
-- Grid graph G = (V, E): 4-connected grid (each cell connects to up/down/left/right neighbors)
-- Agent set A = {1, 2, ..., n}
-- Start positions s_i ∈ V for each agent i
-- Goal positions g_i ∈ V for each agent i
+- A 4-connected grid graph G = (V, E) (free cells, edges between orthogonal neighbours).
+- Agents 1..n, each with a start s_i ∈ V and a goal g_i ∈ V (starts distinct, goals distinct).
+
+**Plan:** configurations Q_0 = (s_1..s_n), Q_1, ..., Q_T. At each step, every agent waits or
+moves to an adjacent free cell.
 
 **Constraints:**
-- Vertex collision: ∀t, ∀i≠j: v_i^t ≠ v_j^t
-- Edge collision: ∀t, ∀i≠j: (v_i^t, v_i^{t+1}) ≠ (v_j^{t+1}, v_j^t)
+- Vertex collision: for all t and i ≠ j, v_i^t ≠ v_j^t.
+- Swap (edge) collision: for all t and i ≠ j, not (v_i^t = v_j^{t+1} and v_j^t = v_i^{t+1}).
+- Q_T = (g_1..g_n).
 
-**Output:**
-- Path π_i = (v^0 = s_i, v^1, ..., v^{T_i} = g_i) for each agent i
+**Objective:** minimize sum-of-costs SoC = Σ_i T_i, where T_i is the time step after
+which agent i stays at g_i. The reported quantity is SoC / LB, with LB = Σ_i d(s_i, g_i)
+(shortest-path distances), so 1.0 is the trivial lower bound.
 
-**Objective:**
-- Minimize sum-of-costs: SoC = Σ_i T_i where T_i is the timestep agent i reaches g_i
+## The Scored Setting
 
-## Instance Generation
+- **Map:** the fixed dense-warehouse layout: a 16×23 warehouse of 5 × 2 shelf blocks
+  (8×2 cells each), with 1-cell aisles and 3-cell side pads, inside a 23×23 grid; 208
+  free cells.
+- **Agents:** 64 per instance (≈31% of the free cells), start/goal pairs at Manhattan
+  distance ≥ 10, drawn uniformly by `data/dense_warehouse.py`.
+- **Budget:** 30 CPU-seconds per instance for everything the planner runs (all threads
+  and processes), with no GPU.
+- **Success criteria:** a valid plan on every instance (reliability is a constraint, and
+  a failure is scored at the worst value), with a SoC/LB as low as possible.
 
-- **Map sizes**: 17×17 to 21×21 grids
-- **Obstacle density**: 0-30% random obstacles, or maze-like corridors
-- **Agent counts**: 16, 24, 32, 48, 64, 80, 96, 128, 160 agents
-- **Start/goal**: Random placement with minimum distance constraints
-- **Map types**: Warehouse (shelves/corridors), Room (divided spaces), Maze (winding paths), Empty (open space)
+Train instances (16) are visible in `eval/train/instances.json`. The 32 test instances
+are drawn from the same distribution and are held out. See `briefing/evaluation.md`
+for the solver contract and the scoring details.

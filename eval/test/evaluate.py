@@ -67,6 +67,9 @@ CPU_TOLERANCE_SEC = 1.0      # accounting slack before an instance is voided
 WALL_LIMIT_SEC = 20 * CPU_BUDGET_SEC     # hang backstop only (a solver that sleeps gains
                                          # nothing); generous so machine load never binds it
 PREPARE_WALL_LIMIT_SEC = 3600
+PREPARE_CPU_SEC = 600         # CPU allowance for ALL registry 'prepare' steps together
+                              # (a from-scratch build of the shipped planners uses ~150 s);
+                              # compute done before the instances are seen is not free
 HORIZON = 1024               # longest accepted plan (timesteps)
 MAX_OUTPUT_BYTES = 64 * 2**20
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+\-]{0,63}$")
@@ -449,15 +452,28 @@ def _cache_key(name: str, entry: dict, inst: dict) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()[:32]
 
 
+_PREPARE_CPU_USED = 0.0
+
+
 def run_method(name: str, entry: dict, data: dict, logdir: Path, cache_dir: Path | None) -> list[dict]:
+    global _PREPARE_CPU_USED
     log = logdir / f"{name}.log"
     if entry.get("prepare"):
         prep = entry["prepare"]
         if not (isinstance(prep, list) and all(isinstance(a, str) for a in prep)):
             raise ValueError("invalid prepare command")
-        res = run_limited(prep, _solver_env(entry.get("env")), log, None, PREPARE_WALL_LIMIT_SEC)
-        if res["rc"] != 0:
-            print(f"[{SLICE}] {name}: prepare failed (rc={res['rc']}); scored as failed", flush=True)
+        remaining = PREPARE_CPU_SEC - _PREPARE_CPU_USED
+        if remaining < 1:
+            print(f"[{SLICE}] {name}: prepare CPU allowance used up; scored as failed", flush=True)
+            return []
+        res = run_limited(prep, _solver_env(entry.get("env")), log, int(math.ceil(remaining)),
+                          PREPARE_WALL_LIMIT_SEC)
+        _PREPARE_CPU_USED += res["cpu"]
+        print(f"[{SLICE}] {name}: prepare rc={res['rc']} cpu={res['cpu']:.1f}s "
+              f"(allowance used {_PREPARE_CPU_USED:.1f}/{PREPARE_CPU_SEC}s)", flush=True)
+        if res["rc"] != 0 or _PREPARE_CPU_USED > PREPARE_CPU_SEC + CPU_TOLERANCE_SEC:
+            print(f"[{SLICE}] {name}: prepare failed or exceeded the CPU allowance; scored as failed",
+                  flush=True)
             return []
     rows = []
     for k, inst in enumerate(data["instances"]):
