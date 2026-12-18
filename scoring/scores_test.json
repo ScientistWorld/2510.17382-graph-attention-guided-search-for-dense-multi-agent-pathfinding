@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "slice": "test",
+    "num_instances": 32,
+    "num_agents": 64,
+    "cpu_budget_sec": 30,
+    "horizon": 1024,
+    "frozen_baselines": [
+      "LaCAM3",
+      "LaCAM3-Init"
+    ],
+    "solved": {
+      "LaGAT": 32,
+      "LaCAM3": 32,
+      "LaCAM3-Init": 32
+    },
+    "notes": []
+  },
+  "experiments": {
+    "dense_warehouse_budgeted_solution": {
+      "description": "Dense-warehouse MAPF (64 agents, fixed warehouse map) under a fixed budget of 30 CPU-seconds per instance. soc_normalized = sum-of-costs / sum of shortest-path distances, averaged over all instances with failed instances at their worst value (horizon 1024 x agents / LB); success_rate = fraction of instances with a valid collision-free plan within budget.",
+      "slice": "test",
+      "results": {
+        "LaGAT": {
+          "soc_normalized": 1.3924042730396908,
+          "success_rate": 1.0
+        },
+        "LaCAM3": {
+          "soc_normalized": 1.444315096490227,
+          "success_rate": 1.0
+        },
+        "LaCAM3-Init": {
+          "soc_normalized": 3.3962320624266087,
+          "success_rate": 1.0
+        }
+      }
+    }
+  }
+}
