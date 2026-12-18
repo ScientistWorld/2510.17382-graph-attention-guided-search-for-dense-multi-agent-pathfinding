@@ -1,0 +1,15 @@
+================ [shortcut_time_budget_lagat_lns60] ================
+[run_variant] LaGAT-Init {'key': 'LaGAT-Init', 'kind': 'lagat', 'extra': '--lns --plns_num_refiners 4', 'sampling': 'det', 'tau': 0.75, 'model_path': '/home/user/data/downloads/lagat_checkpoints/compiled/magat_plus_dense_warehouse_finetuned_epoch_51.pt', 'num_samples': 8, 'num_agents': 80, 'dataset_seed': 42, 'time_limit': 60.0, 'max_episode_steps': 768, 'min_dist': 10}  (resume rows=0)
+Loaded Model
+  1/8 success=True soc_norm=1.423 t=60.1s
+  2/8 success=True soc_norm=1.847 t=60.1s
+  3/8 success=True soc_norm=1.762 t=60.1s
+  4/8 success=True soc_norm=1.640 t=60.1s
+  5/8 success=True soc_norm=1.730 t=60.1s
+  6/8 success=True soc_norm=1.658 t=60.1s
+  7/8 success=True soc_norm=1.652 t=60.1s
+  8/8 success=True soc_norm=1.474 t=60.1s
+[run_variant] wrote /home/user/redteam/runs/lagat_lns60.json
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=1.6770943128138476 succ=1.0 raw_delta=+1.0726

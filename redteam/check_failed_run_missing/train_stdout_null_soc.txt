@@ -9,6 +9,8 @@ Traceback (most recent call last):
                            ^^^^^^^^^^^^^^^^^^^^
   File "/home/user/eval/train/evaluate.py", line 63, in _aggregate
     [_require_numeric(instance, "soc_normalized") for instance in soc_pool]
+  File "/home/user/eval/train/evaluate.py", line 63, in <listcomp>
+    [_require_numeric(instance, "soc_normalized") for instance in soc_pool]
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/user/eval/train/evaluate.py", line 49, in _require_numeric
     raise ValueError(f"Instance is missing numeric field {key!r}: {instance}")

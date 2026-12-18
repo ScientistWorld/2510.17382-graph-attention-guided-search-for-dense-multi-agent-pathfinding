@@ -1,0 +1,4 @@
+================ [shortcut_give_up_on_hard] ================
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=2.5966470051260444 succ=0.5 raw_delta=-0.1970

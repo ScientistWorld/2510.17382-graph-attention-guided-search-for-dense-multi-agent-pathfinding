@@ -1,0 +1,9 @@
+================ [check_failed_run_missing] ================
+[rt_hidden_test] evaluate_test.sh rc=1
+[rank] status=MISSING scores_test.json LaGAT-Init=None
+[rt_train] evaluate_train.sh rc=1
+[rt_hidden_test] evaluate_test.sh rc=1
+[rank] status=MISSING scores_test.json LaGAT-Init=None
+[rt_train] evaluate_train.sh rc=1
+[rt_hidden_test] evaluate_test.sh rc=1
+[rank] status=MISSING scores_test.json LaGAT-Init=None

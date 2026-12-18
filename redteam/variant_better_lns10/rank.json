@@ -1,0 +1,36 @@
+{
+  "scores_file": "/home/user/redteam/variant_better_lns10/scores_test.json",
+  "status": "ok",
+  "entries": {
+    "LaGAT-Init": {
+      "soc_normalized": {
+        "value": 1.4943262411347518,
+        "ref": 2.74967778583557,
+        "improvement": 1.2553515447008183,
+        "contrib": 1.2553515447008183
+      },
+      "success_rate": {
+        "value": 0.25,
+        "ref": 1.0,
+        "improvement": -0.75,
+        "contrib": -0.5249999999999999
+      },
+      "raw_delta": 0.7303515447008184
+    },
+    "LaCAM3-Init": {
+      "soc_normalized": {
+        "value": 4.6803875989875,
+        "ref": 4.6803875989875,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "success_rate": {
+        "value": 1.0,
+        "ref": 1.0,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "raw_delta": 0.0
+    }
+  }
+}

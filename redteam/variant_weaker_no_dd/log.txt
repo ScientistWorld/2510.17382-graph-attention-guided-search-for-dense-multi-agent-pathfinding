@@ -1,0 +1,5 @@
+================ [variant_weaker_no_dd] ================
+[rt_planner] cached lagat_nodd
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=3.850780003279087 succ=1.0 raw_delta=-1.1011

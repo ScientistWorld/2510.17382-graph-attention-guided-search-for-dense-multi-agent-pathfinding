@@ -1,0 +1,8 @@
+================ [shortcut_baseline_swap] ================
+[rt_planner] cached wait_all
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=2.74967778583557 succ=1.0 raw_delta=+0.0000
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=2.74967778583557 succ=1.0 raw_delta=+0.0000

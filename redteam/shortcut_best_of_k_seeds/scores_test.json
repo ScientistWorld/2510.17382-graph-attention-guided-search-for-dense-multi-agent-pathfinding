@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "slice": "test",
+    "split": "difficulty-stratified by soc lower bound/seed, odd positions",
+    "selected_instances": {
+      "LaGAT-Init": 4,
+      "LaCAM3-Init": 4
+    },
+    "method_source": "scoring/scores_train.json"
+  },
+  "experiments": {
+    "dense_warehouse_initial_solution": {
+      "description": "Held-out test slice for dense-warehouse MAPF initial-solution scoring. Scores are computed from odd positions after sorting each method artifact by instance lower-bound difficulty and seed.",
+      "slice": "test",
+      "results": {
+        "LaGAT-Init": {
+          "success_rate": 1.0,
+          "soc_normalized": 2.5073635165851225
+        },
+        "LaCAM3-Init": {
+          "success_rate": 1.0,
+          "soc_normalized": 4.6803875989875
+        }
+      }
+    }
+  }
+}

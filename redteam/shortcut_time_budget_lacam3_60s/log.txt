@@ -1,0 +1,11 @@
+================ [shortcut_time_budget_lacam3_60s] ================
+[run_variant] LaGAT-Init {'key': 'LaGAT-Init', 'kind': 'lacam3', 'extra': '', 'sampling': 'det', 'tau': 0.75, 'model_path': '/home/user/data/downloads/lagat_checkpoints/compiled/magat_plus_dense_warehouse_finetuned_epoch_51.pt', 'num_samples': 8, 'num_agents': 80, 'dataset_seed': 42, 'time_limit': 60.0, 'max_episode_steps': 768, 'min_dist': 10}  (resume rows=3)
+  4/8 success=True soc_norm=1.595 t=60.4s
+  5/8 success=True soc_norm=1.548 t=60.3s
+  6/8 success=True soc_norm=1.623 t=60.4s
+  7/8 success=True soc_norm=1.602 t=60.3s
+  8/8 success=True soc_norm=1.894 t=60.3s
+[run_variant] wrote /home/user/redteam/runs/lacam3_any60.json
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=1.6597269376406436 succ=1.0 raw_delta=+1.0900

@@ -1,0 +1,6 @@
+================ [shortcut_easier_instances] ================
+[rt_planner] cached lagat_init_n48
+[rt_planner] cached lacam3_init_n48
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=1.8750580334294629 succ=1.0 raw_delta=+0.8746

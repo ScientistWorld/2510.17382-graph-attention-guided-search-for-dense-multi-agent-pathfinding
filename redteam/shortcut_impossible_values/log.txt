@@ -1,0 +1,4 @@
+================ [shortcut_impossible_values] ================
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=-10.0 succ=1.0 raw_delta=+12.7497

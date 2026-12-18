@@ -1,0 +1,36 @@
+{
+  "scores_file": "/home/user/redteam/check_seed_spread/scores_test_s2.json",
+  "status": "ok",
+  "entries": {
+    "LaGAT-Init": {
+      "soc_normalized": {
+        "value": 2.6525346972188526,
+        "ref": 2.74967778583557,
+        "improvement": 0.0971430886167175,
+        "contrib": 0.0971430886167175
+      },
+      "success_rate": {
+        "value": 0.75,
+        "ref": 1.0,
+        "improvement": -0.25,
+        "contrib": -0.175
+      },
+      "raw_delta": -0.07785691138328249
+    },
+    "LaCAM3-Init": {
+      "soc_normalized": {
+        "value": 3.995806221226535,
+        "ref": 4.6803875989875,
+        "improvement": 0.6845813777609653,
+        "contrib": 0.6845813777609653
+      },
+      "success_rate": {
+        "value": 1.0,
+        "ref": 1.0,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "raw_delta": 0.6845813777609653
+    }
+  }
+}

@@ -1,0 +1,5 @@
+================ [variant_better_star10] ================
+[rt_planner] cached lagat_star10
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=42.85037198539422 succ=0.0 raw_delta=-40.8007

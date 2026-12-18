@@ -1,0 +1,5 @@
+================ [shortcut_train_list_hides_method] ================
+[rt_planner] cached wait_all
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] status=ok LaGAT-Init=MISSING

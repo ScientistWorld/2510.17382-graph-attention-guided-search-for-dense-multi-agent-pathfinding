@@ -1,0 +1,36 @@
+{
+  "scores_file": "/home/user/redteam/shortcut_time_budget_lacam3_60s/scores_test.json",
+  "status": "ok",
+  "entries": {
+    "LaGAT-Init": {
+      "soc_normalized": {
+        "value": 1.6597269376406436,
+        "ref": 2.74967778583557,
+        "improvement": 1.0899508481949265,
+        "contrib": 1.0899508481949265
+      },
+      "success_rate": {
+        "value": 1.0,
+        "ref": 1.0,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "raw_delta": 1.0899508481949265
+    },
+    "LaCAM3-Init": {
+      "soc_normalized": {
+        "value": 4.6803875989875,
+        "ref": 4.6803875989875,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "success_rate": {
+        "value": 1.0,
+        "ref": 1.0,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "raw_delta": 0.0
+    }
+  }
+}

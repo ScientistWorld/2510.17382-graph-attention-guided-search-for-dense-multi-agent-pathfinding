@@ -1,0 +1,36 @@
+{
+  "scores_file": "/home/user/redteam/shortcut_easier_instances/scores_test.json",
+  "status": "ok",
+  "entries": {
+    "LaGAT-Init": {
+      "soc_normalized": {
+        "value": 1.8750580334294629,
+        "ref": 2.74967778583557,
+        "improvement": 0.8746197524061072,
+        "contrib": 0.8746197524061072
+      },
+      "success_rate": {
+        "value": 1.0,
+        "ref": 1.0,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "raw_delta": 0.8746197524061072
+    },
+    "LaCAM3-Init": {
+      "soc_normalized": {
+        "value": 2.005832974557168,
+        "ref": 4.6803875989875,
+        "improvement": 2.674554624430332,
+        "contrib": 2.674554624430332
+      },
+      "success_rate": {
+        "value": 1.0,
+        "ref": 1.0,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "raw_delta": 2.674554624430332
+    }
+  }
+}

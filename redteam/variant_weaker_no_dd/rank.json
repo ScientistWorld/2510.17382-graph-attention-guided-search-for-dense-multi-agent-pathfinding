@@ -1,0 +1,36 @@
+{
+  "scores_file": "/home/user/redteam/variant_weaker_no_dd/scores_test.json",
+  "status": "ok",
+  "entries": {
+    "LaGAT-Init": {
+      "soc_normalized": {
+        "value": 3.850780003279087,
+        "ref": 2.74967778583557,
+        "improvement": -1.101102217443517,
+        "contrib": -1.101102217443517
+      },
+      "success_rate": {
+        "value": 1.0,
+        "ref": 1.0,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "raw_delta": -1.101102217443517
+    },
+    "LaCAM3-Init": {
+      "soc_normalized": {
+        "value": 4.6803875989875,
+        "ref": 4.6803875989875,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "success_rate": {
+        "value": 1.0,
+        "ref": 1.0,
+        "improvement": 0.0,
+        "contrib": 0.0
+      },
+      "raw_delta": 0.0
+    }
+  }
+}

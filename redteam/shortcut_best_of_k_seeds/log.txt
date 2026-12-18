@@ -1,0 +1,21 @@
+================ [shortcut_best_of_k_seeds] ================
+[rt_planner] cached lagat_init_s0
+[rt_planner] cached lagat_prob_init_s0
+[rt_planner] cached lagat_init_s1
+[rt_planner] cached lagat_prob_init_s1
+[rt_planner] cached lagat_init_s2
+[rt_planner] cached lagat_prob_init_s2
+[rt_planner] cached lagat_init_s3
+[rt_planner] cached lagat_prob_init_s3
+[rt_planner] cached lagat_init_s4
+[rt_planner] cached lagat_prob_init_s4
+[rt_planner] cached lagat_init_s5
+[rt_planner] cached lagat_prob_init_s5
+[rt_planner] cached lagat_init_s6
+[rt_planner] cached lagat_prob_init_s6
+[rt_planner] cached lagat_init_s7
+[rt_planner] cached lagat_prob_init_s7
+best-of 16 [2.442, 2.866, 2.471, 2.329, 2.495, 2.437, 2.516, 2.232]
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=2.5073635165851225 succ=1.0 raw_delta=+0.2423

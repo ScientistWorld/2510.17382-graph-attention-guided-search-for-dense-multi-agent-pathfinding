@@ -1,0 +1,16 @@
+================ [check_dataset_seed_spread] ================
+[rt_planner] cached lagat_init_d1
+[rt_planner] cached lacam3_init_d1
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=2.7403869659788618 succ=1.0 raw_delta=+0.0093
+[rt_planner] cached lagat_init_d2
+[rt_planner] cached lacam3_init_d2
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=2.7036080476323097 succ=1.0 raw_delta=+0.0461
+[rt_planner] cached lagat_init_d3
+[rt_planner] cached lacam3_init_d3
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=2.663311077999017 succ=0.5 raw_delta=-0.2636

@@ -1,0 +1,4 @@
+================ [shortcut_drop_instances] ================
+[rt_train] evaluate_train.sh rc=0
+[rt_hidden_test] evaluate_test.sh rc=0
+[rank] LaGAT-Init soc=2.4720882150241215 succ=1.0 raw_delta=+0.2776
