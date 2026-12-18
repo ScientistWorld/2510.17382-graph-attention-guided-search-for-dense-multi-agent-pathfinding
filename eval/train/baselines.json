@@ -10,177 +10,177 @@
      "id": "train_000",
      "lb": 1166,
      "success": true,
-     "soc": 1602,
-     "soc_normalized": 1.3739279588336193,
-     "makespan": 41,
-     "cpu_sec": 27.041,
+     "soc": 1715,
+     "soc_normalized": 1.4708404802744426,
+     "makespan": 40,
+     "cpu_sec": 27.038,
      "status": "ok",
-     "wall_sec": 20.758
+     "wall_sec": 53.427
     },
     {
      "id": "train_001",
      "lb": 1251,
      "success": true,
-     "soc": 1535,
-     "soc_normalized": 1.2270183852917667,
-     "makespan": 36,
-     "cpu_sec": 27.036,
+     "soc": 1698,
+     "soc_normalized": 1.3573141486810552,
+     "makespan": 38,
+     "cpu_sec": 27.033,
      "status": "ok",
-     "wall_sec": 17.529
+     "wall_sec": 44.239
     },
     {
      "id": "train_002",
      "lb": 1131,
      "success": true,
-     "soc": 1635,
-     "soc_normalized": 1.4456233421750664,
-     "makespan": 40,
-     "cpu_sec": 27.038,
+     "soc": 1657,
+     "soc_normalized": 1.4650751547303271,
+     "makespan": 38,
+     "cpu_sec": 27.045,
      "status": "ok",
-     "wall_sec": 20.417
+     "wall_sec": 42.129
     },
     {
      "id": "train_003",
      "lb": 1174,
      "success": true,
-     "soc": 1771,
-     "soc_normalized": 1.508517887563884,
-     "makespan": 50,
-     "cpu_sec": 27.039,
+     "soc": 1715,
+     "soc_normalized": 1.460817717206133,
+     "makespan": 44,
+     "cpu_sec": 27.05,
      "status": "ok",
-     "wall_sec": 18.713
+     "wall_sec": 60.363
     },
     {
      "id": "train_004",
      "lb": 1116,
      "success": true,
-     "soc": 1595,
-     "soc_normalized": 1.42921146953405,
-     "makespan": 38,
-     "cpu_sec": 27.047,
+     "soc": 1531,
+     "soc_normalized": 1.3718637992831542,
+     "makespan": 39,
+     "cpu_sec": 27.052,
      "status": "ok",
-     "wall_sec": 19.389
+     "wall_sec": 55.613
     },
     {
      "id": "train_005",
      "lb": 1177,
      "success": true,
-     "soc": 1728,
-     "soc_normalized": 1.4681393372982159,
-     "makespan": 40,
-     "cpu_sec": 27.054,
+     "soc": 1772,
+     "soc_normalized": 1.5055225148683093,
+     "makespan": 41,
+     "cpu_sec": 27.051,
      "status": "ok",
-     "wall_sec": 19.434
+     "wall_sec": 57.647
     },
     {
      "id": "train_006",
      "lb": 1213,
      "success": true,
-     "soc": 1966,
-     "soc_normalized": 1.6207749381698269,
+     "soc": 1821,
+     "soc_normalized": 1.5012366034624898,
      "makespan": 50,
-     "cpu_sec": 27.046,
+     "cpu_sec": 27.045,
      "status": "ok",
-     "wall_sec": 20.99
+     "wall_sec": 53.947
     },
     {
      "id": "train_007",
      "lb": 1165,
      "success": true,
-     "soc": 1660,
-     "soc_normalized": 1.4248927038626609,
-     "makespan": 37,
-     "cpu_sec": 27.032,
+     "soc": 1872,
+     "soc_normalized": 1.6068669527896995,
+     "makespan": 49,
+     "cpu_sec": 27.042,
      "status": "ok",
-     "wall_sec": 20.185
+     "wall_sec": 67.688
     },
     {
      "id": "train_008",
      "lb": 1112,
      "success": true,
-     "soc": 1659,
-     "soc_normalized": 1.4919064748201438,
-     "makespan": 41,
-     "cpu_sec": 27.027,
+     "soc": 1749,
+     "soc_normalized": 1.5728417266187051,
+     "makespan": 42,
+     "cpu_sec": 27.063,
      "status": "ok",
-     "wall_sec": 21.03
+     "wall_sec": 66.754
     },
     {
      "id": "train_009",
      "lb": 1166,
      "success": true,
-     "soc": 1534,
-     "soc_normalized": 1.3156089193825042,
-     "makespan": 36,
-     "cpu_sec": 27.038,
+     "soc": 1732,
+     "soc_normalized": 1.4854202401372212,
+     "makespan": 45,
+     "cpu_sec": 27.046,
      "status": "ok",
-     "wall_sec": 20.871
+     "wall_sec": 72.271
     },
     {
      "id": "train_010",
      "lb": 1230,
      "success": true,
-     "soc": 1762,
-     "soc_normalized": 1.4325203252032521,
-     "makespan": 43,
-     "cpu_sec": 27.043,
+     "soc": 1753,
+     "soc_normalized": 1.4252032520325204,
+     "makespan": 46,
+     "cpu_sec": 27.046,
      "status": "ok",
-     "wall_sec": 16.722
+     "wall_sec": 52.238
     },
     {
      "id": "train_011",
      "lb": 1156,
      "success": true,
-     "soc": 1620,
-     "soc_normalized": 1.4013840830449826,
-     "makespan": 37,
-     "cpu_sec": 27.036,
+     "soc": 1716,
+     "soc_normalized": 1.4844290657439447,
+     "makespan": 44,
+     "cpu_sec": 27.045,
      "status": "ok",
-     "wall_sec": 15.461
+     "wall_sec": 46.473
     },
     {
      "id": "train_012",
      "lb": 1211,
      "success": true,
-     "soc": 1779,
-     "soc_normalized": 1.4690338563170933,
-     "makespan": 40,
-     "cpu_sec": 27.029,
+     "soc": 2038,
+     "soc_normalized": 1.6829066886870354,
+     "makespan": 44,
+     "cpu_sec": 27.039,
      "status": "ok",
-     "wall_sec": 15.997
+     "wall_sec": 47.777
     },
     {
      "id": "train_013",
      "lb": 1177,
      "success": true,
-     "soc": 1879,
-     "soc_normalized": 1.5964316057774002,
-     "makespan": 41,
-     "cpu_sec": 27.039,
+     "soc": 1655,
+     "soc_normalized": 1.4061172472387427,
+     "makespan": 38,
+     "cpu_sec": 27.037,
      "status": "ok",
-     "wall_sec": 17.644
+     "wall_sec": 26.273
     },
     {
      "id": "train_014",
      "lb": 1190,
      "success": true,
-     "soc": 1629,
-     "soc_normalized": 1.36890756302521,
-     "makespan": 38,
+     "soc": 1726,
+     "soc_normalized": 1.4504201680672268,
+     "makespan": 40,
      "cpu_sec": 27.025,
      "status": "ok",
-     "wall_sec": 17.491
+     "wall_sec": 10.789
     },
     {
      "id": "train_015",
      "lb": 1230,
      "success": true,
-     "soc": 1683,
-     "soc_normalized": 1.3682926829268294,
-     "makespan": 36,
-     "cpu_sec": 27.033,
+     "soc": 1734,
+     "soc_normalized": 1.4097560975609755,
+     "makespan": 37,
+     "cpu_sec": 27.022,
      "status": "ok",
-     "wall_sec": 17.037
+     "wall_sec": 10.741
     }
    ]
   },
@@ -193,9 +193,9 @@
      "soc": 4464,
      "soc_normalized": 3.828473413379074,
      "makespan": 121,
-     "cpu_sec": 0.189,
+     "cpu_sec": 0.239,
      "status": "ok",
-     "wall_sec": 0.369
+     "wall_sec": 4.289
     },
     {
      "id": "train_001",
@@ -204,9 +204,9 @@
      "soc": 2695,
      "soc_normalized": 2.15427657873701,
      "makespan": 79,
-     "cpu_sec": 0.068,
+     "cpu_sec": 0.074,
      "status": "ok",
-     "wall_sec": 0.12
+     "wall_sec": 0.992
     },
     {
      "id": "train_002",
@@ -215,9 +215,9 @@
      "soc": 4665,
      "soc_normalized": 4.1246684350132625,
      "makespan": 185,
-     "cpu_sec": 0.342,
+     "cpu_sec": 0.391,
      "status": "ok",
-     "wall_sec": 0.419
+     "wall_sec": 6.131
     },
     {
      "id": "train_003",
@@ -226,9 +226,9 @@
      "soc": 3693,
      "soc_normalized": 3.1456558773424192,
      "makespan": 113,
-     "cpu_sec": 0.09,
+     "cpu_sec": 0.11,
      "status": "ok",
-     "wall_sec": 0.12
+     "wall_sec": 1.651
     },
     {
      "id": "train_004",
@@ -237,9 +237,9 @@
      "soc": 3506,
      "soc_normalized": 3.1415770609319,
      "makespan": 110,
-     "cpu_sec": 0.091,
+     "cpu_sec": 0.092,
      "status": "ok",
-     "wall_sec": 0.171
+     "wall_sec": 1.506
     },
     {
      "id": "train_005",
@@ -248,9 +248,9 @@
      "soc": 3224,
      "soc_normalized": 2.739167374681393,
      "makespan": 109,
-     "cpu_sec": 0.102,
+     "cpu_sec": 0.119,
      "status": "ok",
-     "wall_sec": 0.17
+     "wall_sec": 2.293
     },
     {
      "id": "train_006",
@@ -259,9 +259,9 @@
      "soc": 5068,
      "soc_normalized": 4.178070898598516,
      "makespan": 172,
-     "cpu_sec": 0.153,
+     "cpu_sec": 0.19,
      "status": "ok",
-     "wall_sec": 0.219
+     "wall_sec": 3.578
     },
     {
      "id": "train_007",
@@ -270,9 +270,9 @@
      "soc": 4035,
      "soc_normalized": 3.463519313304721,
      "makespan": 135,
-     "cpu_sec": 0.095,
+     "cpu_sec": 0.136,
      "status": "ok",
-     "wall_sec": 0.119
+     "wall_sec": 2.101
     },
     {
      "id": "train_008",
@@ -281,9 +281,9 @@
      "soc": 4567,
      "soc_normalized": 4.107014388489208,
      "makespan": 187,
-     "cpu_sec": 0.374,
+     "cpu_sec": 0.44,
      "status": "ok",
-     "wall_sec": 0.518
+     "wall_sec": 6.784
     },
     {
      "id": "train_009",
@@ -292,9 +292,9 @@
      "soc": 3441,
      "soc_normalized": 2.9511149228130362,
      "makespan": 115,
-     "cpu_sec": 0.082,
+     "cpu_sec": 0.129,
      "status": "ok",
-     "wall_sec": 0.117
+     "wall_sec": 2.21
     },
     {
      "id": "train_010",
@@ -303,9 +303,9 @@
      "soc": 3570,
      "soc_normalized": 2.902439024390244,
      "makespan": 120,
-     "cpu_sec": 0.112,
+     "cpu_sec": 0.145,
      "status": "ok",
-     "wall_sec": 0.119
+     "wall_sec": 2.603
     },
     {
      "id": "train_011",
@@ -314,9 +314,9 @@
      "soc": 3322,
      "soc_normalized": 2.8737024221453287,
      "makespan": 130,
-     "cpu_sec": 0.113,
+     "cpu_sec": 0.18,
      "status": "ok",
-     "wall_sec": 0.171
+     "wall_sec": 3.22
     },
     {
      "id": "train_012",
@@ -325,9 +325,9 @@
      "soc": 3613,
      "soc_normalized": 2.9834847233691164,
      "makespan": 97,
-     "cpu_sec": 0.052,
+     "cpu_sec": 0.089,
      "status": "ok",
-     "wall_sec": 0.067
+     "wall_sec": 1.252
     },
     {
      "id": "train_013",
@@ -336,9 +336,9 @@
      "soc": 5842,
      "soc_normalized": 4.963466440101954,
      "makespan": 216,
-     "cpu_sec": 0.285,
+     "cpu_sec": 0.367,
      "status": "ok",
-     "wall_sec": 0.318
+     "wall_sec": 6.227
     },
     {
      "id": "train_014",
@@ -347,9 +347,9 @@
      "soc": 3650,
      "soc_normalized": 3.0672268907563027,
      "makespan": 102,
-     "cpu_sec": 0.132,
+     "cpu_sec": 0.182,
      "status": "ok",
-     "wall_sec": 0.219
+     "wall_sec": 3.97
     },
     {
      "id": "train_015",
@@ -358,9 +358,9 @@
      "soc": 3896,
      "soc_normalized": 3.167479674796748,
      "makespan": 143,
-     "cpu_sec": 0.224,
+     "cpu_sec": 0.284,
      "status": "ok",
-     "wall_sec": 0.269
+     "wall_sec": 2.907
     }
    ]
   }
