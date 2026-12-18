@@ -7,7 +7,7 @@
   plan checks are fixed by `eval/`. Do not change them for the existing experiment name.
 - The budget covers every CPU-second of the solver's process tree (threads, child
   processes, orphaned descendants). No GPU is available to the solver. Work done in
-  `prepare` is limited to 600 CPU-seconds in total; `prepare` is for building, not for
+  `prepare` is limited to 360 CPU-seconds in total; `prepare` is for building, not for
   solving instances.
 - Both `soc_normalized` and `success_rate` are scored. A failed instance enters
   `soc_normalized` at its worst value, so do not trade reliability for cost.

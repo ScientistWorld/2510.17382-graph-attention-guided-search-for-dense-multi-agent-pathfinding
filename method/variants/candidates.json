@@ -1,5 +1,5 @@
 {
- "_doc": "Candidate improvements of the reference (same initial search, different LNS neighbourhoods). scripts/hardening/choose.py picks one on the train slice only; the pick is then run on the test slice.",
+ "_doc": "Candidate improvements of the reference (same initial search, different LNS neighbourhoods). Round 1 (job 2): the first four; round 2 (job 4): the larger-neighbourhood ones. scripts/hardening/choose.py picks one on the train slice only; the pick is then run on the test slice.",
  "LaGAT-SpatialLNS": {
   "description": "LaGAT + LNS, 50% of steps use spatial neighbourhoods around delayed agents",
   "prepare": [
@@ -100,6 +100,114 @@
    "0.5",
    "--lns_max_group",
    "8"
+  ]
+ },
+ "LaGAT-LNS30": {
+  "description": "LaGAT + LNS, neighbourhoods of 1-30 agents (cap N/2 instead of N/4)",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "0",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_cap_frac",
+   "0.5"
+  ]
+ },
+ "LaGAT-SpatialLNS100-30": {
+  "description": "LaGAT + LNS, spatial neighbourhoods, 1-30 agents (cap N/2)",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "0",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_spatial_prob",
+   "1.0",
+   "--lns_cap_frac",
+   "0.5"
+  ]
+ },
+ "LaGAT-LNS48": {
+  "description": "LaGAT + LNS, neighbourhoods of 1-48 agents (cap 3N/4)",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "0",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_max_group",
+   "48",
+   "--lns_cap_frac",
+   "0.75"
+  ]
+ },
+ "LaGAT-SpatialLNS100-48": {
+  "description": "LaGAT + LNS, spatial neighbourhoods, 1-48 agents (cap 3N/4)",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "0",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_spatial_prob",
+   "1.0",
+   "--lns_max_group",
+   "48",
+   "--lns_cap_frac",
+   "0.75"
   ]
  }
 }

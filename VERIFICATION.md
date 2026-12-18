@@ -25,4 +25,4 @@
 - Key limitations (HARDENING.md, section 6):
   - The effect vs anytime lacam3 is in the paper's direction but small (3.6%).
   - Only the 64-agent point is scored.
-  - A `prepare` step can still use up to 600 CPU-s before the instances run.
+  - A `prepare` step can still use the rest of its 360 CPU-s allowance before the instances run.

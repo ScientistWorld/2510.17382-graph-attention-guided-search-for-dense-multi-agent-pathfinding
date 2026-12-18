@@ -47,6 +47,8 @@ struct LNS {
   static float SPATIAL_PROB;
   // [gym patch] largest neighbourhood size (original: 30)
   static int MAX_GROUP;
+  // [gym patch] neighbourhood size cap as a fraction of N (original: N/4)
+  static float CAP_FRAC;
 
   LNS(const Instance *_ins, DistTable *_D, Solution &_solution,
       const Deadline *_deadline, const int seed = 0, const int _verbose = 0);

@@ -11,5 +11,5 @@
 - **Frozen baselines.** lacam3's rows are computed once (`scripts/baseline.sh`), stored with a fingerprint of
   the instance set and budget, and re-aggregated. Their names are reserved.
 - **Agent count chosen by a rule fixed in advance on train** (`scripts/hardening/choose.py`): 64, the paper's point.
-- **`prepare` CPU allowance** (600 s in total). Building is allowed; solving the instances ahead of time is not.
+- **`prepare` CPU allowance** (360 s in total; a fresh build uses 124 s). Building is allowed; solving the instances ahead of time is not.
 - **Slices:** train 16 and test 32 instances from the same generator and distribution, with different master seeds.

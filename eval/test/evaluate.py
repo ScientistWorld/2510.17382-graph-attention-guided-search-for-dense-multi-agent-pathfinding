@@ -67,8 +67,8 @@ CPU_TOLERANCE_SEC = 1.0      # accounting slack before an instance is voided
 WALL_LIMIT_SEC = 20 * CPU_BUDGET_SEC     # hang backstop only (a solver that sleeps gains
                                          # nothing); generous so machine load never binds it
 PREPARE_WALL_LIMIT_SEC = 3600
-PREPARE_CPU_SEC = 600         # CPU allowance for ALL registry 'prepare' steps together
-                              # (a from-scratch build of the shipped planners uses ~150 s);
+PREPARE_CPU_SEC = 360         # CPU allowance for ALL registry 'prepare' steps together
+                              # (a from-scratch build of the shipped planners used 124 s);
                               # compute done before the instances are seen is not free
 HORIZON = 1024               # longest accepted plan (timesteps)
 MAX_OUTPUT_BYTES = 64 * 2**20

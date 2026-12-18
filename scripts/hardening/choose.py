@@ -12,9 +12,10 @@
       count with the larger paired gap among those whose reference solved 16/16,
       else 64. Prints the choice on the last line.
 
-  choose.py better REF_DETAILS CAND_DETAILS CANDIDATE_REGISTRY OUT_REGISTRY
+  choose.py better REF_DETAILS CANDIDATE_REGISTRY OUT_REGISTRY CAND_DETAILS [CAND_DETAILS ...]
       Among the candidates that solve every train instance, pick the one with the
-      lowest mean soc_normalized; write it alone to OUT_REGISTRY.
+      lowest mean soc_normalized; write it alone to OUT_REGISTRY. (Job 2 used the
+      older argument order REF CAND REGISTRY OUT with a single detail file.)
 """
 import json
 import math
@@ -65,9 +66,14 @@ def config(d):
     print(pick)
 
 
-def better(ref_path, cand_path, reg_path, out_path):
+def better(ref_path, reg_path, out_path, *cand_paths):
     ref = rows_of(ref_path)["LaGAT"]
-    cands = rows_of(cand_path)
+    cands = {}
+    for cp in cand_paths:
+        try:
+            cands.update(rows_of(cp))
+        except Exception as exc:
+            print(f"skipping {cp}: {exc}")
     reg = json.load(open(reg_path))
     best, best_mean = None, None
     for name, rs in cands.items():
@@ -93,6 +99,6 @@ if __name__ == "__main__":
     if sys.argv[1] == "config":
         config(sys.argv[2])
     elif sys.argv[1] == "better":
-        better(*sys.argv[2:6])
+        better(*sys.argv[2:])
     else:
         sys.exit(__doc__)

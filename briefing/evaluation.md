@@ -69,8 +69,8 @@ The evaluators score every entry of the solver registry `method/solvers.json`:
   limited, except for a hang backstop of 600 s.
 - `prepare` (optional) runs once per entry before its instances. For example, it can
   compile the planner; it must not need internet. All `prepare` steps of a registry
-  run together get at most 600 CPU-seconds (building the shipped planners from
-  scratch takes about 150). Exceeding it, or a non-zero exit, fails the entry.
+  run together get at most 360 CPU-seconds (building the shipped planners from
+  scratch takes about 125). Exceeding it, or a non-zero exit, fails the entry.
 - An entry without a valid command, a crash, a missing or invalid plan, or a missing
   registry scores the worst value. A planner named in `scoring/reference.json` as the
   proposed method but absent from the registry also scores the worst value.
