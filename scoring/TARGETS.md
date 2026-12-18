@@ -11,9 +11,9 @@ visible train slice (16 instances); `scoring/reference.json` holds weights and p
 - Paper claim tested: with the same 30 s deadline, the paper's planner (LaGAT with
   refinement) returns cheaper final plans than anytime lacam3 on the Dense Warehouse
   map (Fig. 4, 64 agents: ~1.6 vs ~3.3).
-- Gym reference (LaGAT + LNS, 30 CPU-s, CPU inference): test 1.392, train 1.355.
-  Anytime lacam3 under the same budget: test 1.444, train 1.434. LaCAM3's first
-  solution: test 3.396.
+- Gym reference (LaGAT + LNS, 30 CPU-s, CPU inference): test 1.3915, train 1.3539.
+  Anytime lacam3 under the same budget: test 1.4733, train 1.4785. LaCAM3's first
+  solution: test 3.3962. The reference's seed-to-seed sd is ≈ 0.006 on test.
 
 **Constraint target: `success_rate`** (higher is better, coefficient 0.5)
 - Fraction of instances with a valid collision-free plan within the CPU budget.

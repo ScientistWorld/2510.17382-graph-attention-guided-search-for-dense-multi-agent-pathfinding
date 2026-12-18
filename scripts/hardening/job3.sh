@@ -1,4 +1,5 @@
 #!/bin/bash
+# HISTORICAL: job 3 of the hardening iteration (its prepare-shortcut check ran with the then-600 CPU-s allowance).
 # Hardening job 3 (final): the reference end to end, alone and serially, from a fresh
 # build (the build runs inside the evaluator's prepare step, under its CPU allowance);
 # then, after the stored scores are written, seeds of the better variant and the

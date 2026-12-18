@@ -16,12 +16,12 @@
 
   | method | soc_normalized | success |
   |---|---|---|
-  | LaGAT + LNS | 1.392 | 1.0 |
-  | anytime lacam3 | 1.444 | 1.0 |
+  | LaGAT + LNS | 1.3915 | 1.0 |
+  | anytime lacam3 | 1.4733 | 1.0 |
   | LaGAT-Init | 2.400 | 1.0 |
   | LaCAM3-Init | 3.396 | 1.0 |
 
-  Train: LaGAT 1.355, anytime lacam3 1.434. See HARDENING.md for variants, ablations, seeds and shortcuts.
+  Train: LaGAT 1.3539, anytime lacam3 1.4785. See HARDENING.md for variants, ablations, seeds and shortcuts.
 - **Reproduce:** `bash scripts/reproduce.sh`. It freezes the baselines, scores train, then scores test; the
   planners are built by the evaluators' `prepare` step. `scripts/run.sh` runs it in a job.
 

@@ -69,7 +69,7 @@
   over the whole process tree, and checks every plan. Scores are computed from the plans only. See HARDENING.md.
 - The scored criterion is now the paper's final solution at the deadline (Fig. 4): LaGAT + LNS against anytime
   lacam3, at the paper's 64-agent point, normalized by the shortest-path lower bound.
-- Test: LaGAT + LNS 1.392 / 1.0. Anytime lacam3 1.444 / 1.0 (paired +0.052, se 0.018; LaGAT better on 22/32).
+- Test: LaGAT + LNS 1.3915 / 1.0. Anytime lacam3 1.4733 / 1.0 (paired +0.082, se 0.017; LaGAT better on 26/32).
   LaGAT-Init 2.400 vs LaCAM3-Init 3.396 (the paper's initial-solution claim). Without learned guidance: 3.141 / 0.969.
 - Milestone kept at `core_claim_plus`. The core claim (final solutions better than lacam3 under the same budget)
   holds in the paper's direction. So do the initial-solution claim and the guidance ablation. The effect size vs

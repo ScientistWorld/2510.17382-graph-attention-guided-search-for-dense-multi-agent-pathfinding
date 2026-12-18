@@ -1,7 +1,7 @@
 #!/bin/bash
-# Compute-job entrypoint. Current job: hardening job 4 (reference alone from the final
-# code, then round-2 improvement candidates on train and the pick with seeds on test).
-# The end-to-end reproduction of the stored scores is scripts/reproduce.sh.
+# Compute-job entrypoint: reproduces the gym's stored scores end to end (frozen lacam3
+# baselines, then the reference LaGAT on the train slice and on the hidden test slice).
+# Hardening evidence jobs are under scripts/hardening/.
 set -uo pipefail
 cd /home/user
-bash scripts/hardening/job4.sh
+bash scripts/reproduce.sh
