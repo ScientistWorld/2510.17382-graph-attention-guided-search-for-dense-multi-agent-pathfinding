@@ -123,6 +123,9 @@ int run_lacam(int argc, char *argv[], void *model)
   program.add_argument("--lns_spatial_prob")
       .scan<'g', float>()
       .default_value(0.0f);
+  // [gym patch] largest LNS neighbourhood (number of agents replanned together);
+  // 30 is the original value (further capped at N/4).
+  program.add_argument("--lns_max_group").scan<'d', int>().default_value(30);
 
   // [gym patch] compute-budget options
   program.add_argument("--cpu_clock")
@@ -230,6 +233,7 @@ int run_lacam(int argc, char *argv[], void *model)
   LNS::ON = program.get<bool>("lns");
   PLNS::NUM_REFINERS = program.get<int>("plns_num_refiners");
   LNS::SPATIAL_PROB = program.get<float>("lns_spatial_prob");
+  LNS::MAX_GROUP = std::max(1, program.get<int>("lns_max_group"));
 
   // solve
   auto deadline = Deadline(time_limit_sec * 1000);

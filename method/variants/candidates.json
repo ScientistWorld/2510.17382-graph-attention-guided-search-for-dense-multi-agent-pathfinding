@@ -1,0 +1,105 @@
+{
+ "_doc": "Candidate improvements of the reference (same initial search, different LNS neighbourhoods). scripts/hardening/choose.py picks one on the train slice only; the pick is then run on the test slice.",
+ "LaGAT-SpatialLNS": {
+  "description": "LaGAT + LNS, 50% of steps use spatial neighbourhoods around delayed agents",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "0",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_spatial_prob",
+   "0.5"
+  ]
+ },
+ "LaGAT-SpatialLNS100": {
+  "description": "LaGAT + LNS, every step uses spatial neighbourhoods",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "0",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_spatial_prob",
+   "1.0"
+  ]
+ },
+ "LaGAT-LNS8": {
+  "description": "LaGAT + LNS with neighbourhoods of at most 8 agents (original: 30, capped at N/4)",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "0",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_max_group",
+   "8"
+  ]
+ },
+ "LaGAT-SpatialLNS-8": {
+  "description": "LaGAT + LNS, 50% spatial steps, neighbourhoods of at most 8 agents",
+  "prepare": [
+   "bash",
+   "method/solvers/build.sh"
+  ],
+  "command": [
+   "bash",
+   "method/solvers/lagat.sh",
+   "{map}",
+   "{scen}",
+   "{num_agents}",
+   "{output}",
+   "{cpu_budget}",
+   "--sampling",
+   "deterministic",
+   "--seed",
+   "0",
+   "--lns",
+   "--plns_num_refiners",
+   "1",
+   "--lns_spatial_prob",
+   "0.5",
+   "--lns_max_group",
+   "8"
+  ]
+ }
+}

@@ -45,6 +45,8 @@ struct LNS {
   static int MAX_LOOP_CNT;
   // [gym patch] probability of a spatial-neighbourhood step (0: original LNS)
   static float SPATIAL_PROB;
+  // [gym patch] largest neighbourhood size (original: 30)
+  static int MAX_GROUP;
 
   LNS(const Instance *_ins, DistTable *_D, Solution &_solution,
       const Deadline *_deadline, const int seed = 0, const int _verbose = 0);

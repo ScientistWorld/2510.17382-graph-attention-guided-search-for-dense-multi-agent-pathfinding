@@ -3,6 +3,7 @@
 bool LNS::ON = true;
 int LNS::MAX_LOOP_CNT = 100000;
 float LNS::SPATIAL_PROB = 0.0;
+int LNS::MAX_GROUP = 30;
 
 LNS::LNS(const Instance *_ins, DistTable *_D, Solution &_solution,
          const Deadline *_deadline, const int seed, const int _verbose)
@@ -47,7 +48,7 @@ void LNS::step()
   std::shuffle(order.begin(), order.end(), MT);
 
   const auto num_refine_agents =
-      std::max(1, std::min(get_random_int(MT, 1, 30), int(N / 4)));
+      std::max(1, std::min(get_random_int(MT, 1, MAX_GROUP), int(N / 4)));
   solver_info(5, "size of modif set: ", num_refine_agents);
   for (auto k = 0; (k + 1) * num_refine_agents < N; ++k) {
     auto old_cost = 0;
@@ -128,7 +129,7 @@ void LNS::step_spatial()
   ++loop_cnt;
   const auto cost_before = cost;
   const auto num_refine_agents =
-      std::max(1, std::min(get_random_int(MT, 1, 30), int(N / 4)));
+      std::max(1, std::min(get_random_int(MT, 1, MAX_GROUP), int(N / 4)));
 
   auto delay_weight = [&](const int i) {
     const auto delay =

@@ -24,8 +24,9 @@ y = row). The solver runs with the workspace root as working directory and
 with CUDA devices hidden (the budget is CPU time).
 
 Developer options: --limit N scores only the first N instances (quick checks;
-the official train score uses all of them); --export-instances DIR writes the
-train instances as .map/.scen files and exits.
+the official train score uses all of them); --instances FILE scores another
+instance file in the same format (e.g. one made with data/dense_warehouse.py);
+--export-instances DIR writes the train instances as .map/.scen files and exits.
 """
 
 from __future__ import annotations
@@ -62,7 +63,8 @@ DEFAULT_DETAILS = ROOT / "scoring" / "details_train.json"
 
 CPU_BUDGET_SEC = 30          # CPU seconds per instance, whole solver process tree
 CPU_TOLERANCE_SEC = 1.0      # accounting slack before an instance is voided
-WALL_LIMIT_SEC = 4 * CPU_BUDGET_SEC + 60   # backstop only; never binds a 1-thread solver
+WALL_LIMIT_SEC = 20 * CPU_BUDGET_SEC     # hang backstop only (a solver that sleeps gains
+                                         # nothing); generous so machine load never binds it
 PREPARE_WALL_LIMIT_SEC = 3600
 HORIZON = 1024               # longest accepted plan (timesteps)
 MAX_OUTPUT_BYTES = 64 * 2**20
@@ -418,10 +420,18 @@ def proposed_names_from_reference() -> list[str]:
         return []
 
 
+def instances_fingerprint(data: dict) -> str:
+    blob = json.dumps([data["map"]["rows"], CPU_BUDGET_SEC, HORIZON,
+                       [[i["id"], i["starts"], i["goals"]] for i in data["instances"]]])
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
 def load_baselines(data: dict) -> dict:
     if not BASELINES_FILE.is_file():
         return {}
     raw = json.loads(BASELINES_FILE.read_text())
+    if raw.get("instances_sha256") != instances_fingerprint(data):
+        raise ValueError("frozen baselines were computed on a different instance set or budget")
     ids = [inst["id"] for inst in data["instances"]]
     out = {}
     for name, payload in raw.get("methods", {}).items():
@@ -472,8 +482,8 @@ def write_scores(path: Path, results: dict, meta: dict) -> None:
         "experiments": {
             EXPERIMENT: {
                 "description": (
-                    "Dense-warehouse MAPF (80 agents, fixed 23x16 warehouse map) under a fixed "
-                    f"budget of {CPU_BUDGET_SEC} CPU-seconds per instance. soc_normalized = "
+                    f"Dense-warehouse MAPF ({meta.get('num_agents', '?')} agents, fixed warehouse map) "
+                    f"under a fixed budget of {CPU_BUDGET_SEC} CPU-seconds per instance. soc_normalized = "
                     "sum-of-costs / sum of shortest-path distances, averaged over all "
                     "instances with failed instances at their worst value "
                     f"(horizon {HORIZON} x agents / LB); success_rate = fraction of instances "
@@ -502,10 +512,19 @@ def main() -> int:
     ap.add_argument("--no-baselines", action="store_true")
     ap.add_argument("--log-dir", type=Path, default=None, help="keep solver logs here")
     ap.add_argument("--limit", type=int, default=None, help="score only the first N instances")
+    ap.add_argument("--instances", type=Path, default=None,
+                    help="score another instance file (same format) instead of the train set; "
+                         "no baselines are added")
     ap.add_argument("--export-instances", type=Path, default=None,
                     help="write the train instances as .map/.scen files into this directory and exit")
     args = ap.parse_args()
 
+    if args.instances is not None:
+        global INSTANCES_FILE
+        INSTANCES_FILE = args.instances.resolve()
+        args.no_baselines = True
+        if args.freeze_baselines:
+            ap.error("--freeze-baselines cannot be combined with --instances")
     if args.export_instances is not None:
         data = load_instances()
         args.export_instances.mkdir(parents=True, exist_ok=True)
@@ -551,14 +570,27 @@ def main() -> int:
                 results[name] = worst_scores(data)
                 details[name] = []
         if args.freeze_baselines:
+            # Only methods that were actually run from this registry, on every
+            # instance, are frozen; stale entries for another instance set are dropped.
+            ids = sorted(inst["id"] for inst in data["instances"])
+            fp = instances_fingerprint(data)
             frozen = json.loads(BASELINES_FILE.read_text()) if BASELINES_FILE.is_file() else {}
-            frozen.setdefault("methods", {})
-            for name, rows in details.items():
-                frozen["methods"][name] = {"rows": rows}
-            frozen["cpu_budget_sec"] = CPU_BUDGET_SEC
-            frozen["horizon"] = HORIZON
+            if frozen.get("instances_sha256") != fp:
+                frozen = {}
+            kept = {n: p for n, p in frozen.get("methods", {}).items()
+                    if sorted(r["id"] for r in p.get("rows", [])) == ids}
+            done = []
+            for name in entries:
+                rows = details.get(name, [])
+                if sorted(r["id"] for r in rows) == ids:
+                    kept[name] = {"rows": rows}
+                    done.append(name)
+                else:
+                    print(f"[{SLICE}] not freezing {name!r}: it did not run on every instance", flush=True)
+            frozen = {"cpu_budget_sec": CPU_BUDGET_SEC, "horizon": HORIZON,
+                      "num_agents": data["num_agents"], "instances_sha256": fp, "methods": kept}
             BASELINES_FILE.write_text(json.dumps(frozen, indent=1) + "\n")
-            print(f"[{SLICE}] froze baselines: {sorted(details)}", flush=True)
+            print(f"[{SLICE}] froze baselines: {sorted(done)}", flush=True)
         for name, rows in baselines.items():
             results[name] = aggregate(rows, data)
             details[name] = rows

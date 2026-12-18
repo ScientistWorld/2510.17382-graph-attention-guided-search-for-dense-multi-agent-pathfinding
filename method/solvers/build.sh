@@ -25,7 +25,11 @@ build_one() {
 
 build_one "$ROOT/method/lagat_repo/lagat" -DCAFFE2_USE_CUDNN=False -DTorch_DIR="$TORCH_DIR"
 # runtime library directory of libtorch, read by lagat.sh (avoids a Python start per instance)
-python3 -c 'import os, torch; print(os.path.join(os.path.dirname(torch.__file__), "lib"))' \
-  > "$ROOT/method/lagat_repo/lagat/build_gym/torch_lib_dir"
+# (written atomically and only when it changes: solvers may be reading it concurrently)
+LIBDIR_FILE="$ROOT/method/lagat_repo/lagat/build_gym/torch_lib_dir"
+LIBDIR="$(python3 -c 'import os, torch; print(os.path.join(os.path.dirname(torch.__file__), "lib"))')"
+if [ "$(cat "$LIBDIR_FILE" 2>/dev/null)" != "$LIBDIR" ]; then
+  printf '%s\n' "$LIBDIR" > "$LIBDIR_FILE.tmp.$$" && mv -f "$LIBDIR_FILE.tmp.$$" "$LIBDIR_FILE"
+fi
 build_one "$ROOT/method/lagat_repo/lacam3"
 echo "[build] planners ready"
