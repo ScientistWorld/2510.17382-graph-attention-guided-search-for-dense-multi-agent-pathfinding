@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hardening job 4 (CPU only): reference alone from the final code (official train/test scores; frozen lacam3 rows from job 3 kept), then round-2 LNS-neighbourhood candidates on train (pre-registered pick), the pick with seeds 0-2 and reference seeds 3-4 on test, to establish whether a better variant beats the reference by more than seed noise."
+notes: "Hardening done (HARDENING.md). The hidden test now runs every registered solver on 32 held-out Dense Warehouse instances (64 agents, the paper's point) under a 30 CPU-s budget, enforced and accounted over the whole process tree; it checks every plan and computes SoC/LB itself, and failures score worst. Stored scores come from the final code run alone: test LaGAT+LNS 1.3915/1.0 vs frozen anytime lacam3 1.4733/1.0 (ref better on 26/32) and LaCAM3-Init 3.396. Weaker variants rank lower, a train-selected LNS variant ranks higher (+0.027 paired, modest), and every redteam shortcut scores worst or is closed. Left open: compute in prepare up to the 360 CPU-s allowance, budget pooling across instances, a small seed lottery and machine-type dependence. validate.py passes."
