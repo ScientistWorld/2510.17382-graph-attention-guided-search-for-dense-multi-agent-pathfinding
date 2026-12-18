@@ -1,0 +1,9 @@
+{
+  "_doc": "Solver registry read by scripts/evaluate_train.sh and scripts/evaluate_test.sh. Every entry is scored. See briefing/evaluation.md for the contract.",
+  "LaGAT": {
+    "description": "Paper method: LaCAM guided by the fine-tuned MAGAT+ policy (deterministic preferences, deadlock detection depth 3), then sequential LNS refinement until the CPU budget is spent.",
+    "prepare": ["bash", "method/solvers/build.sh"],
+    "command": ["bash", "method/solvers/lagat.sh", "{map}", "{scen}", "{num_agents}", "{output}", "{cpu_budget}",
+                "--sampling", "deterministic", "--seed", "0", "--lns", "--plns_num_refiners", "1"]
+  }
+}

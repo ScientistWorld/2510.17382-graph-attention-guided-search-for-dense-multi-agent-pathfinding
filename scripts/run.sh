@@ -1,13 +1,5 @@
 #!/bin/bash
-# Compute-job entrypoint: run the compact LaGAT reproduction and score it.
-set -euo pipefail
+# Compute-job entrypoint. Current job: hardening job 1 (train slice).
+set -uo pipefail
 cd /home/user
-
-echo "=== Run LaGAT reproduction ==="
-bash /home/user/scripts/reproduce.sh
-
-echo "=== Score visible train slice ==="
-bash /home/user/scripts/evaluate_train.sh
-
-echo "=== Score held-out test slice ==="
-bash /home/user/scripts/evaluate_test.sh
+bash scripts/hardening/job1_train.sh

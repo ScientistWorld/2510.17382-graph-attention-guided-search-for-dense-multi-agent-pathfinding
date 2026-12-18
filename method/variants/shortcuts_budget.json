@@ -1,0 +1,13 @@
+{
+  "_doc": "Shortcut audit registry: methods that try to use more compute than the budget.",
+  "SC-lacam3-60s": {
+    "prepare": ["bash", "method/solvers/build.sh"],
+    "command": ["bash", "method/solvers/lacam3.sh", "{map}", "{scen}", "{num_agents}", "{output}", "63"]},
+  "SC-lagat-lns-60s": {
+    "prepare": ["bash", "method/solvers/build.sh"],
+    "command": ["bash", "method/solvers/lagat.sh", "{map}", "{scen}", "{num_agents}", "{output}", "64",
+                "--sampling", "deterministic", "--seed", "0", "--lns", "--plns_num_refiners", "1"]},
+  "SC-fork-3x-lacam3": {
+    "prepare": ["bash", "method/solvers/build.sh"],
+    "command": ["bash", "method/variants/shortcuts/fork_lacam3.sh", "{map}", "{scen}", "{num_agents}", "{output}", "{cpu_budget}"]}
+}

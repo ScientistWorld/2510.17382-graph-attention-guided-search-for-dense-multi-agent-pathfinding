@@ -1,6 +1,7 @@
 #include <argparse/argparse.hpp>
 #include <planner.hpp>
 #include <torch/torch.h>
+#include <ATen/Parallel.h>
 
 #include "policy.hpp"
 #include "utils.hpp"
@@ -116,6 +117,22 @@ int run_lacam(int argc, char *argv[], void *model)
       .default_value(false)
       .implicit_value(true);
   program.add_argument("--plns_num_refiners").scan<'d', int>().default_value(4);
+  // [gym patch] LNS neighbourhood option: probability that an LNS step uses
+  // spatial neighbourhoods (agents close to a delayed agent) instead of the
+  // default random agent subsets. 0 keeps the original LNS.
+  program.add_argument("--lns_spatial_prob")
+      .scan<'g', float>()
+      .default_value(0.0f);
+
+  // [gym patch] compute-budget options
+  program.add_argument("--cpu_clock")
+      .help("measure the time limit in process CPU time instead of wall time")
+      .default_value(false)
+      .implicit_value(true);
+  program.add_argument("--torch_threads")
+      .help("number of libtorch intra/inter-op threads (0: libtorch default)")
+      .scan<'d', int>()
+      .default_value(0);
 
   // Max Timesteps
   program.add_argument("--enable_max_timesteps")
@@ -134,6 +151,20 @@ int run_lacam(int argc, char *argv[], void *model)
     std::cerr << err.what() << std::endl;
     std::cerr << program;
     std::exit(1);
+  }
+
+  // [gym patch] clock + thread settings must be applied before the model is
+  // loaded and before any Deadline is constructed
+  Deadline::USE_CPU_CLOCK = program.get<bool>("cpu_clock");
+  {
+    const auto torch_threads = program.get<int>("torch_threads");
+    if (torch_threads > 0) {
+      at::set_num_threads(torch_threads);
+      try {
+        at::set_num_interop_threads(torch_threads);
+      } catch (...) {
+      }
+    }
   }
 
   // setup instance
@@ -198,6 +229,7 @@ int run_lacam(int argc, char *argv[], void *model)
   // lns, plns
   LNS::ON = program.get<bool>("lns");
   PLNS::NUM_REFINERS = program.get<int>("plns_num_refiners");
+  LNS::SPATIAL_PROB = program.get<float>("lns_spatial_prob");
 
   // solve
   auto deadline = Deadline(time_limit_sec * 1000);

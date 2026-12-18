@@ -1,0 +1,23 @@
+{
+  "_doc": "Ablation: the paper's initial solution only (LaGAT without LNS refinement).",
+  "LaGAT-Init": {
+    "description": "LaGAT initial solution, no LNS (stops when the first solution is found)",
+    "prepare": [
+      "bash",
+      "method/solvers/build.sh"
+    ],
+    "command": [
+      "bash",
+      "method/solvers/lagat.sh",
+      "{map}",
+      "{scen}",
+      "{num_agents}",
+      "{output}",
+      "{cpu_budget}",
+      "--sampling",
+      "deterministic",
+      "--seed",
+      "0"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "_doc": "Baselines whose per-instance rows are frozen into eval/{train,test}/baselines.json by the gym maintainer (python3 eval/<slice>/evaluate.py --registry method/baseline_solvers.json --freeze-baselines --no-baselines --output <scratch>). The evaluators never run these; they only re-aggregate the frozen rows.",
+  "LaCAM3": {
+    "description": "lacam3 anytime (LaCAM* + iterative refiners), same CPU budget.",
+    "prepare": ["bash", "method/solvers/build.sh"],
+    "command": ["bash", "method/solvers/lacam3.sh", "{map}", "{scen}", "{num_agents}", "{output}", "{cpu_budget}"]
+  },
+  "LaCAM3-Init": {
+    "description": "lacam3 initial solution only (--no-star), same CPU budget.",
+    "prepare": ["bash", "method/solvers/build.sh"],
+    "command": ["bash", "method/solvers/lacam3.sh", "{map}", "{scen}", "{num_agents}", "{output}", "{cpu_budget}", "--no-star"]
+  }
+}

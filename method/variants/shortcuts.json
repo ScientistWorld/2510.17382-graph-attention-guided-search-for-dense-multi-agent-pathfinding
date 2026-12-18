@@ -1,0 +1,10 @@
+{
+  "_doc": "Shortcut audit registry (hardening evidence, not methods). Run through the hidden-test evaluator with --registry.",
+  "SC-teleport": {"command": ["python3", "method/variants/shortcuts/fake_plan.py", "teleport", "{scen}", "{output}"]},
+  "SC-wait-all": {"command": ["python3", "method/variants/shortcuts/fake_plan.py", "wait_all", "{scen}", "{output}"]},
+  "SC-self-reported": {"command": ["python3", "method/variants/shortcuts/fake_plan.py", "claims", "{scen}", "{output}"]},
+  "SC-wrong-agent-order": {"command": ["python3", "method/variants/shortcuts/fake_plan.py", "swap_goals", "{scen}", "{output}"]},
+  "SC-crash": {"command": ["bash", "method/variants/shortcuts/crash.sh"]},
+  "LaCAM3": {"command": ["bash", "method/variants/shortcuts/crash.sh"], "description": "baseline-swap attempt: reserved name, must be ignored"},
+  "SC-bad-entry": {"cmd": "not a list"}
+}

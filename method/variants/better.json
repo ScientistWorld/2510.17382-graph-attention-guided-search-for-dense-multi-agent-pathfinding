@@ -1,0 +1,28 @@
+{
+  "_doc": "Candidate improvement: same LaGAT initial search, LNS that also uses spatial neighbourhoods around delayed agents.",
+  "LaGAT-SpatialLNS": {
+    "description": "LaGAT + LNS with 50% spatial-neighbourhood steps",
+    "prepare": [
+      "bash",
+      "method/solvers/build.sh"
+    ],
+    "command": [
+      "bash",
+      "method/solvers/lagat.sh",
+      "{map}",
+      "{scen}",
+      "{num_agents}",
+      "{output}",
+      "{cpu_budget}",
+      "--sampling",
+      "deterministic",
+      "--seed",
+      "0",
+      "--lns",
+      "--plns_num_refiners",
+      "1",
+      "--lns_spatial_prob",
+      "0.5"
+    ]
+  }
+}

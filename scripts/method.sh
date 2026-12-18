@@ -1,9 +1,6 @@
 #!/bin/bash
-# Run the paper method: LaGAT search guided by the finetuned MAGAT+ model.
+# Prepare the registered solvers (builds the C++ planners). The evaluators also run
+# each registry entry's "prepare" command before scoring it.
 set -euo pipefail
-cd /home/user
-
-export PYTHONPATH="/home/user/method/lagat_repo:/home/user/method/pogema_repo:${PYTHONPATH:-}"
-export WANDB_MODE=disabled
-
-python3 /home/user/method/run_lagat_experiment.py "$@"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+bash method/solvers/build.sh

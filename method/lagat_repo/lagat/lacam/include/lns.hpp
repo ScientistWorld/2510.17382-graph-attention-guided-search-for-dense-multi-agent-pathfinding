@@ -43,12 +43,18 @@ struct LNS {
   // Hyperparametes
   static bool ON;
   static int MAX_LOOP_CNT;
+  // [gym patch] probability of a spatial-neighbourhood step (0: original LNS)
+  static float SPATIAL_PROB;
 
   LNS(const Instance *_ins, DistTable *_D, Solution &_solution,
       const Deadline *_deadline, const int seed = 0, const int _verbose = 0);
   ~LNS();
   Solution refine();
   void step();
+  // [gym patch] spatial neighbourhoods: replan groups of agents that are close
+  // (at a random timestep) to an agent sampled in proportion to its delay
+  void step_spatial();
+  void replan_group(const std::vector<int> &group);
 
   // utilities
   template <typename... Body>

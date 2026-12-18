@@ -1,32 +1,49 @@
 {
   "experiments": {
-    "dense_warehouse_initial_solution": {
-      "description": "Initial-solution comparison on dense warehouse MAPF. The paper reports the analogous Figure 4 dense-warehouse setting at 128 agents with a 30 second planning limit; values here are approximate visual readings from the plotted normalized SoC curves.",
+    "dense_warehouse_budgeted_solution": {
+      "description": "Dense Warehouse MAPF (the paper's 23x16 warehouse map, 80 agents, start/goal pairs at Manhattan distance >= 10) with a fixed per-instance budget of 30 CPU-seconds, the paper's 30 s deadline. Scored is the plan each planner returns within the budget (the paper's 'final solution at the deadline' criterion, Sec. 4.2, Fig. 4/5/8). The paper's method in this criterion is LaGAT followed by LNS refinement; its comparator is anytime lacam3. Scaled setting: 80 agents instead of 128 and 1 CPU core with CPU inference instead of a GPU, so the paper's numbers below are not on this gym's scale.",
       "weight": 1.0,
       "primary_metric": "soc_normalized",
       "metrics": {
         "soc_normalized": {
           "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Mean normalized sum-of-costs on solved instances, using the per-agent Manhattan-distance lower bound."
+          "coefficient": 1.0,
+          "description": "Mean over all instances of sum-of-costs / sum_i dist(s_i, g_i) (graph shortest-path lower bound, as in the paper). An instance without a valid plan within the budget counts with its worst value, horizon (1024) x agents / LB."
         },
         "success_rate": {
           "higher_is_better": true,
-          "coefficient": 0.7,
-          "description": "Fraction of instances solved within the evaluation budget."
+          "coefficient": 0.5,
+          "description": "Fraction of instances for which a valid collision-free plan (vertex and swap conflicts, 4-connected moves, every agent ending at its goal, makespan <= 1024) is returned within the CPU budget."
         }
       },
       "results": {
-        "LaGAT-Init": {
+        "LaGAT": {
           "type": "proposed",
-          "soc_normalized": 1.65,
+          "soc_normalized": 1.9,
+          "success_rate": 1.0
+        },
+        "LaCAM3": {
+          "type": "baseline",
           "success_rate": 1.0
         },
         "LaCAM3-Init": {
           "type": "baseline",
-          "soc_normalized": 2.35,
           "success_rate": 1.0
         }
+      },
+      "_note_results": "Paper numbers are visual readings of Fig. 4 (Dense Warehouse, SoC/LB with the shortest-path LB, 30 s, GPU inference). The paper has no 80-agent point; LaGAT's 1.9 is the linear interpolation of its 64-agent (~1.6) and 96-agent (~2.3) readings. The paper reports near-100% success for both planners (Fig. 9). The baselines' paper SoC/LB values are kept only under _paper_readings: this gym's anytime lacam3 refines far more effectively at 80 agents than the paper's lacam3 curve (gym ~1.7 vs paper ~4.7 interpolated), so they are not on this gym's scale.",
+      "_paper_readings": {
+        "source": "Fig. 4, Dense Warehouse panel (approximate visual readings); Fig. 8 for the densest setting",
+        "LaGAT (30 s)": {"64_agents": 1.6, "96_agents": 2.3, "128_agents": 6.0},
+        "LaGAT-init": {"64_agents": 2.0, "96_agents": 3.5, "128_agents": 6.7},
+        "LaCAM3 (30 s)": {"64_agents": 3.3, "96_agents": 6.3, "128_agents": 15.0},
+        "LaCAM3-init": {"64_agents": 3.7, "96_agents": 8.3, "128_agents": 24.0},
+        "fig8_densest_dense_maps": {"lacam3_at_10s": 9.5, "lacam3_at_30s": 7.0, "LaGAT-init_at_10s": 5.0, "LaGAT_at_30s": 4.5}
+      },
+      "_superseded_readings": {
+        "note": "Values recorded by earlier iterations for an experiment named dense_warehouse_initial_solution (described as Fig. 4 dense warehouse, 128 agents, initial solutions). They do not match the Fig. 4 Dense Warehouse panel (see _paper_readings) and are kept here unchanged for traceability only.",
+        "LaGAT-Init": {"soc_normalized": 1.65, "success_rate": 1.0},
+        "LaCAM3-Init": {"soc_normalized": 2.35, "success_rate": 1.0}
       }
     }
   }

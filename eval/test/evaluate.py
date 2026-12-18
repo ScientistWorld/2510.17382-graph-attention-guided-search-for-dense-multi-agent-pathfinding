@@ -1,177 +1,577 @@
 #!/usr/bin/env python3
-"""Aggregate the held-out test slice of LaGAT method artifacts."""
+"""Hidden-test evaluator: dense-warehouse MAPF under a fixed CPU-time budget.
+
+`bash scripts/evaluate_test.sh` (no arguments) runs this file. It
+
+1. deletes any old `scoring/scores_test.json`;
+2. reads the solver registry `method/solvers.json` (every entry is scored);
+3. for every registered solver and every instance in `eval/test/instances.json`
+   (instances that exist only here), writes the map/scenario to a fresh
+   temporary directory, runs the solver command there with a hard limit of
+   CPU_BUDGET_SEC CPU-seconds for its whole process tree, then kills anything
+   the solver left behind;
+4. parses the solver's output file, checks the plan itself (starts, goals,
+   4-connected moves on free cells, no vertex or swap collisions, makespan
+   <= HORIZON) and computes sum-of-costs and the shortest-path lower bound
+   itself. Nothing the solver reports about itself is used;
+5. adds the frozen baseline rows stored in `eval/test/baselines.json`;
+6. writes `scoring/scores_test.json`. Any failed instance counts with its worst
+   value; a method whose run fails as a whole gets the worst value in every
+   metric. On an unexpected evaluator error every known method is written with
+   worst values, so a crash can never leave an old or forged score behind.
+
+Solver contract (see briefing/evaluation.md): a registry entry is
+    {"command": [...], "prepare": [...optional...], "env": {...optional...}}
+Command arguments may contain the placeholders {map} {scen} {num_agents}
+{output} {cpu_budget}. The solver must write the plan to {output} in the
+lacam format: a line `solution=` followed by one line per timestep
+`t:(x,y),(x,y),...` listing every agent in scenario order (x = column,
+y = row). The solver is run with the workspace root as working directory, with
+CUDA devices hidden (the budget is CPU time).
+"""
 
 from __future__ import annotations
 
 import argparse
+import ctypes
+import hashlib
 import json
-import statistics
+import math
+import os
+import re
+import resource
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+from collections import deque
 from pathlib import Path
-from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+
+EXPERIMENT = "dense_warehouse_budgeted_solution"
+SLICE = "test"
+INSTANCES_FILE = HERE / "instances.json"
+BASELINES_FILE = HERE / "baselines.json"
+DEFAULT_REGISTRY = ROOT / "method" / "solvers.json"
+REFERENCE_FILE = ROOT / "scoring" / "reference.json"
+DEFAULT_OUTPUT = ROOT / "scoring" / "scores_test.json"
+DEFAULT_DETAILS = ROOT / "scoring" / "details_test.json"
+
+CPU_BUDGET_SEC = 30          # CPU seconds per instance, whole solver process tree
+CPU_TOLERANCE_SEC = 1.0      # accounting slack before an instance is voided
+WALL_LIMIT_SEC = 4 * CPU_BUDGET_SEC + 60   # backstop only; never binds a 1-thread solver
+PREPARE_WALL_LIMIT_SEC = 3600
+HORIZON = 1024               # longest accepted plan (timesteps)
+MAX_OUTPUT_BYTES = 64 * 2**20
+NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+\-]{0,63}$")
+METRICS = ("soc_normalized", "success_rate")
 
 
-EXPERIMENT_NAME = "dense_warehouse_initial_solution"
-SLICE_NAME = "test"
+# ----------------------------------------------------------------------------
+# instances
+# ----------------------------------------------------------------------------
+def load_instances() -> dict:
+    data = json.loads(INSTANCES_FILE.read_text())
+    rows = data["map"]["rows"]
+    data["grid"] = [[ch != "." for ch in row] for row in rows]
+    data["height"], data["width"] = len(rows), len(rows[0])
+    for inst in data["instances"]:
+        inst["lb"] = lower_bound(data["grid"], inst["starts"], inst["goals"])
+        inst["worst"] = worst_normalized(data["num_agents"], inst["lb"])
+    return data
 
 
-def _sort_key(index_and_instance: tuple[int, dict[str, Any]]) -> tuple[float, int, int]:
-    index, instance = index_and_instance
-    lower_bound = instance.get("soc_lower_bound")
-    if isinstance(lower_bound, (int, float)):
-        difficulty = float(lower_bound)
-    else:
-        difficulty = float(index)
-    seed = instance.get("seed")
-    if isinstance(seed, int):
-        return (difficulty, seed, index)
-    if isinstance(seed, str) and seed.isdigit():
-        return (difficulty, int(seed), index)
-    return (difficulty, index, index)
+def bfs(grid: list[list[bool]], src: tuple[int, int]) -> dict[tuple[int, int], int]:
+    h, w = len(grid), len(grid[0])
+    dist = {src: 0}
+    q = deque([src])
+    while q:
+        r, c = q.popleft()
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < h and 0 <= nc < w and not grid[nr][nc] and (nr, nc) not in dist:
+                dist[(nr, nc)] = dist[(r, c)] + 1
+                q.append((nr, nc))
+    return dist
 
 
-def _selected_instances(instances: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    ordered = [
-        instance
-        for _, instance in sorted(enumerate(instances), key=_sort_key)
-    ]
-    return [instance for index, instance in enumerate(ordered) if index % 2 == 1]
+def lower_bound(grid, starts, goals) -> int:
+    """Sum over agents of the shortest-path distance start -> goal (paper's LB)."""
+    total = 0
+    for s, g in zip(starts, goals):
+        d = bfs(grid, tuple(g)).get(tuple(s))
+        if d is None:
+            raise ValueError("unreachable goal in instance file")
+        total += d
+    return total
 
 
-def _mean(values: list[float]) -> float:
-    if not values:
-        raise ValueError("Cannot aggregate an empty slice.")
-    return float(statistics.fmean(values))
+def worst_normalized(num_agents: int, lb: int) -> float:
+    """Worst value of SoC/LB: every agent arrives only at the horizon."""
+    return HORIZON * num_agents / lb
 
 
-def _require_numeric(instance: dict[str, Any], key: str) -> float:
-    value = instance.get(key)
-    if not isinstance(value, (int, float)):
-        raise ValueError(f"Instance is missing numeric field {key!r}: {instance}")
-    return float(value)
-
-
-def _aggregate(instances: list[dict[str, Any]]) -> dict[str, float]:
-    if not instances:
-        raise ValueError("No instances selected for this evaluation slice.")
-
-    successes = [instance for instance in instances if bool(instance.get("success"))]
-    soc_pool = successes if successes else instances
-
-    return {
-        "success_rate": float(sum(1 for instance in instances if instance.get("success")) / len(instances)),
-        "soc_normalized": _mean(
-            [_require_numeric(instance, "soc_normalized") for instance in soc_pool]
-        ),
-    }
-
-
-def _train_methods(train_scores_path: Path) -> list[str] | None:
-    if not train_scores_path.exists():
-        return None
-    train_scores = json.loads(train_scores_path.read_text())
-    experiments = train_scores.get("experiments")
-    if not isinstance(experiments, dict):
-        raise ValueError(f"{train_scores_path} does not contain an experiments map.")
-    experiment = experiments.get(EXPERIMENT_NAME)
-    if not isinstance(experiment, dict):
-        raise ValueError(
-            f"{train_scores_path} does not contain experiment {EXPERIMENT_NAME!r}."
+def write_instance_files(data: dict, inst: dict, workdir: Path) -> tuple[Path, Path]:
+    rows = data["map"]["rows"]
+    map_path = workdir / "instance.map"
+    scen_path = workdir / "instance.scen"
+    map_path.write_text(
+        f"type octile\nheight {len(rows)}\nwidth {len(rows[0])}\nmap\n" + "\n".join(rows) + "\n"
+    )
+    lines = ["version 1"]
+    for i, (s, g) in enumerate(zip(inst["starts"], inst["goals"])):
+        dist = abs(s[0] - g[0]) + abs(s[1] - g[1])
+        lines.append(
+            f"{i}\tinstance.map\t{len(rows[0])}\t{len(rows)}\t{s[1]}\t{s[0]}\t{g[1]}\t{g[0]}\t{dist}"
         )
-    results = experiment.get("results")
-    if not isinstance(results, dict) or not results:
-        raise ValueError(
-            f"{train_scores_path} does not contain train result method entries."
-        )
-    return list(results.keys())
+    scen_path.write_text("\n".join(lines) + "\n")
+    return map_path, scen_path
 
 
-def _build_scores(raw: dict[str, Any], method_names: list[str] | None) -> dict[str, Any]:
-    methods = raw.get("methods")
-    if not isinstance(methods, dict) or not methods:
-        raise ValueError("Input artifact must contain a non-empty 'methods' map.")
+# ----------------------------------------------------------------------------
+# plan checking (everything scored is computed here)
+# ----------------------------------------------------------------------------
+_TUPLE_RE = re.compile(r"\((-?\d+),(-?\d+)\)")
+_LINE_RE = re.compile(r"^\s*(\d+)\s*:(.*)$")
 
-    selected_method_names = method_names if method_names is not None else list(methods.keys())
-    missing = [method_name for method_name in selected_method_names if method_name not in methods]
-    if missing:
-        raise ValueError(
-            "Train scores contain methods absent from the raw artifact: "
-            + ", ".join(missing)
-        )
 
-    results: dict[str, dict[str, float]] = {}
-    selected_counts: dict[str, int] = {}
-    for method_name in selected_method_names:
-        payload = methods[method_name]
-        instances = payload.get("instances")
-        if not isinstance(instances, list):
-            raise ValueError(f"Method {method_name!r} is missing an instances list.")
-        selected = _selected_instances(instances)
-        selected_counts[method_name] = len(selected)
-        results[method_name] = _aggregate(selected)
+def parse_plan(path: Path, num_agents: int) -> list[list[tuple[int, int]]]:
+    """Return configurations as lists of (row, col)."""
+    if not path.is_file():
+        raise ValueError("no output file")
+    if path.stat().st_size > MAX_OUTPUT_BYTES:
+        raise ValueError("output file too large")
+    lines = path.read_text(errors="replace").splitlines()
+    start = None
+    for k, line in enumerate(lines):
+        if line.strip().startswith("solution"):
+            start = k + 1
+    if start is None:
+        raise ValueError("no 'solution=' section")
+    configs = []
+    for line in lines[start:]:
+        if not line.strip():
+            continue
+        m = _LINE_RE.match(line)
+        if not m:
+            break
+        if int(m.group(1)) != len(configs):
+            raise ValueError("timesteps out of order")
+        pts = [(int(y), int(x)) for x, y in _TUPLE_RE.findall(m.group(2))]
+        if len(pts) != num_agents:
+            raise ValueError(f"timestep {len(configs)} lists {len(pts)} agents")
+        configs.append(pts)
+        if len(configs) > HORIZON + 1:
+            raise ValueError(f"plan longer than horizon {HORIZON}")
+    if not configs:
+        raise ValueError("empty plan")
+    return configs
 
-    return {
-        "_meta": {
-            "slice": SLICE_NAME,
-            "split": "difficulty-stratified by soc lower bound/seed, odd positions",
-            "selected_instances": selected_counts,
-            "method_source": (
-                "scoring/scores_train.json"
-                if method_names is not None
-                else "input artifact methods map"
-            ),
-        },
+
+def check_plan(data: dict, inst: dict, configs: list[list[tuple[int, int]]]) -> int:
+    """Validate the plan; return its sum-of-costs."""
+    grid, h, w = data["grid"], data["height"], data["width"]
+    n = data["num_agents"]
+    starts = [tuple(s) for s in inst["starts"]]
+    goals = [tuple(g) for g in inst["goals"]]
+    if configs[0] != starts:
+        raise ValueError("plan does not begin at the start positions")
+    if configs[-1] != goals:
+        raise ValueError("plan does not end with every agent at its goal")
+    if len(configs) - 1 > HORIZON:
+        raise ValueError("makespan exceeds horizon")
+    for t, conf in enumerate(configs):
+        for r, c in conf:
+            if not (0 <= r < h and 0 <= c < w) or grid[r][c]:
+                raise ValueError(f"t={t}: position off the free cells")
+        if len(set(conf)) != n:
+            raise ValueError(f"t={t}: vertex collision")
+    for t in range(len(configs) - 1):
+        cur, nxt = configs[t], configs[t + 1]
+        where = {p: i for i, p in enumerate(cur)}
+        for i in range(n):
+            (r0, c0), (r1, c1) = cur[i], nxt[i]
+            if abs(r0 - r1) + abs(c0 - c1) > 1:
+                raise ValueError(f"t={t}: agent {i} jumps")
+            if (r0, c0) != (r1, c1):
+                j = where.get((r1, c1))
+                if j is not None and j != i and nxt[j] == cur[i]:
+                    raise ValueError(f"t={t}: swap collision between agents {i} and {j}")
+    soc = 0
+    for i in range(n):
+        arrival = 0
+        for t in range(len(configs) - 1, -1, -1):
+            if configs[t][i] != goals[i]:
+                arrival = t + 1
+                break
+        soc += arrival
+    return soc
+
+
+# ----------------------------------------------------------------------------
+# running solvers under a CPU budget
+# ----------------------------------------------------------------------------
+def _become_subreaper() -> None:
+    """Orphaned grandchildren get re-parented to us, so we can kill and reap them."""
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.prctl(36, 1, 0, 0, 0)  # PR_SET_CHILD_SUBREAPER
+    except Exception:
+        pass
+
+
+def _children_cpu() -> float:
+    ru = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return ru.ru_utime + ru.ru_stime
+
+
+def _kill_leftovers() -> None:
+    """SIGKILL and reap every remaining descendant (they are re-parented to us)."""
+    me = os.getpid()
+    for _ in range(100):
+        kids = []
+        for entry in os.listdir("/proc"):
+            if not entry.isdigit():
+                continue
+            try:
+                stat = Path(f"/proc/{entry}/stat").read_text()
+                ppid = int(stat.rsplit(")", 1)[1].split()[1])
+            except Exception:
+                continue
+            if ppid == me:
+                kids.append(int(entry))
+        if not kids:
+            break
+        for pid in kids:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        for pid in kids:
+            try:
+                os.waitpid(pid, 0)
+            except ChildProcessError:
+                pass
+    while True:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
+            break
+        if pid == 0:
+            break
+
+
+def _solver_env(extra: dict | None) -> dict:
+    env = dict(os.environ)
+    env["CUDA_VISIBLE_DEVICES"] = ""  # CPU-only protocol: GPU time is not budgeted
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    for key, value in (extra or {}).items():
+        if isinstance(key, str) and isinstance(value, str) and key != "CUDA_VISIBLE_DEVICES":
+            env[key] = value
+    return env
+
+
+def run_limited(cmd: list[str], env: dict, log_path: Path, cpu_limit: int | None,
+                wall_limit: float) -> dict:
+    def preexec():
+        os.setsid()
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        if cpu_limit is not None:
+            resource.setrlimit(resource.RLIMIT_CPU, (cpu_limit, cpu_limit + 1))
+
+    before = _children_cpu()
+    t0 = time.monotonic()
+    timed_out = False
+    with open(log_path, "ab") as log:
+        try:
+            proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                    stdout=log, stderr=subprocess.STDOUT, preexec_fn=preexec)
+        except OSError as exc:
+            return {"rc": None, "cpu": 0.0, "wall": 0.0, "timed_out": False, "error": str(exc)}
+        try:
+            rc = proc.wait(timeout=wall_limit)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            rc = proc.wait()
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    _kill_leftovers()
+    return {"rc": rc, "cpu": _children_cpu() - before, "wall": time.monotonic() - t0,
+            "timed_out": timed_out, "error": None}
+
+
+def _fill(arg: str, values: dict) -> str:
+    for key, val in values.items():
+        arg = arg.replace("{" + key + "}", str(val))
+    return arg
+
+
+def solve_instance(name: str, entry: dict, data: dict, inst: dict, logdir: Path) -> dict:
+    row = {"id": inst["id"], "lb": inst["lb"], "success": False, "soc": None,
+           "soc_normalized": inst["worst"], "makespan": None, "cpu_sec": None,
+           "status": "not run"}
+    workdir = Path(tempfile.mkdtemp(prefix="mapf_eval_"))
+    try:
+        map_path, scen_path = write_instance_files(data, inst, workdir)
+        out_path = workdir / "plan.txt"
+        values = {"map": map_path, "scen": scen_path, "num_agents": data["num_agents"],
+                  "output": out_path, "cpu_budget": CPU_BUDGET_SEC}
+        cmd = [_fill(str(a), values) for a in entry["command"]]
+        res = run_limited(cmd, _solver_env(entry.get("env")), logdir / f"{name}.log",
+                          CPU_BUDGET_SEC, WALL_LIMIT_SEC)
+        row["cpu_sec"] = round(res["cpu"], 3)
+        row["wall_sec"] = round(res["wall"], 3)
+        if res["error"]:
+            row["status"] = f"could not start solver: {res['error']}"
+            return row
+        if res["cpu"] > CPU_BUDGET_SEC + CPU_TOLERANCE_SEC:
+            row["status"] = f"cpu budget exceeded ({res['cpu']:.1f}s)"
+            return row
+        if res["timed_out"]:
+            row["status"] = "wall-clock backstop hit"
+            return row
+        try:
+            configs = parse_plan(out_path, data["num_agents"])
+            soc = check_plan(data, inst, configs)
+        except ValueError as exc:
+            row["status"] = f"invalid or missing plan: {exc}"
+            return row
+        row.update(success=True, soc=soc, soc_normalized=soc / inst["lb"],
+                   makespan=len(configs) - 1, status="ok")
+        return row
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+def aggregate(rows: list[dict], data: dict) -> dict:
+    by_id = {r["id"]: r for r in rows}
+    vals, succ = [], []
+    for inst in data["instances"]:
+        r = by_id.get(inst["id"])
+        if r is None or not r.get("success"):
+            vals.append(inst["worst"])
+            succ.append(0.0)
+        else:
+            v = float(r["soc_normalized"])
+            if not (math.isfinite(v) and 1.0 - 1e-9 <= v <= inst["worst"] + 1e-9):
+                v = inst["worst"]
+                succ.append(0.0)
+            else:
+                succ.append(1.0)
+            vals.append(v)
+    return {"soc_normalized": sum(vals) / len(vals), "success_rate": sum(succ) / len(succ)}
+
+
+def worst_scores(data: dict | None) -> dict:
+    if data is None:
+        return {"soc_normalized": 1e6, "success_rate": 0.0}
+    return aggregate([], data)
+
+
+# ----------------------------------------------------------------------------
+# registry / baselines
+# ----------------------------------------------------------------------------
+def load_registry(path: Path, reserved: set[str]) -> tuple[dict, list[str], list[str]]:
+    """Return (valid entries, names that must be scored as failed, notes)."""
+    notes, failed = [], []
+    try:
+        raw = json.loads(path.read_text())
+        if not isinstance(raw, dict):
+            raise ValueError("registry must be a JSON object")
+    except Exception as exc:
+        notes.append(f"registry unreadable ({exc}); proposed methods scored as failed")
+        return {}, [], notes
+    entries = {}
+    for name, entry in raw.items():
+        if name.startswith("_"):
+            continue
+        if not isinstance(name, str) or not NAME_RE.match(name):
+            notes.append(f"ignored registry entry with invalid name {name!r}")
+            continue
+        if name in reserved:
+            notes.append(f"ignored registry entry {name!r}: name is reserved for a fixed baseline")
+            continue
+        cmd = entry.get("command") if isinstance(entry, dict) else None
+        if not (isinstance(cmd, list) and cmd and all(isinstance(a, str) for a in cmd)):
+            notes.append(f"registry entry {name!r} has no valid command; scored as failed")
+            failed.append(name)
+            continue
+        entries[name] = entry
+    return entries, failed, notes
+
+
+def proposed_names_from_reference() -> list[str]:
+    try:
+        ref = json.loads(REFERENCE_FILE.read_text())
+        res = ref["experiments"][EXPERIMENT]["results"]
+        return [k for k, v in res.items() if isinstance(v, dict) and v.get("type") == "proposed"]
+    except Exception:
+        return []
+
+
+def load_baselines(data: dict) -> dict:
+    if not BASELINES_FILE.is_file():
+        return {}
+    raw = json.loads(BASELINES_FILE.read_text())
+    ids = [inst["id"] for inst in data["instances"]]
+    out = {}
+    for name, payload in raw.get("methods", {}).items():
+        rows = payload.get("rows", [])
+        if sorted(r["id"] for r in rows) != sorted(ids):
+            raise ValueError(f"frozen baseline {name!r} does not cover the instance set")
+        out[name] = rows
+    return out
+
+
+def _cache_key(name: str, entry: dict, inst: dict) -> str:
+    blob = json.dumps([name, entry, inst["id"], inst["starts"], inst["goals"], CPU_BUDGET_SEC,
+                       HORIZON], sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:32]
+
+
+def run_method(name: str, entry: dict, data: dict, logdir: Path, cache_dir: Path | None) -> list[dict]:
+    log = logdir / f"{name}.log"
+    if entry.get("prepare"):
+        prep = entry["prepare"]
+        if not (isinstance(prep, list) and all(isinstance(a, str) for a in prep)):
+            raise ValueError("invalid prepare command")
+        res = run_limited(prep, _solver_env(entry.get("env")), log, None, PREPARE_WALL_LIMIT_SEC)
+        if res["rc"] != 0:
+            print(f"[{SLICE}] {name}: prepare failed (rc={res['rc']}); scored as failed", flush=True)
+            return []
+    rows = []
+    for k, inst in enumerate(data["instances"]):
+        cached = None
+        if cache_dir is not None:
+            cpath = cache_dir / f"{name}__{_cache_key(name, entry, inst)}.json"
+            if cpath.is_file():
+                cached = json.loads(cpath.read_text())
+        row = cached or solve_instance(name, entry, data, inst, logdir)
+        if cache_dir is not None and cached is None:
+            cpath.write_text(json.dumps(row))
+        rows.append(row)
+        print(f"[{SLICE}] {name} {k + 1}/{len(data['instances'])} {row['id']}: "
+              f"{row['status']} soc/lb={row['soc_normalized']:.4f} cpu={row['cpu_sec']}"
+              + (" (cached)" if cached else ""), flush=True)
+    return rows
+
+
+# ----------------------------------------------------------------------------
+def write_scores(path: Path, results: dict, meta: dict) -> None:
+    payload = {
+        "_meta": meta,
         "experiments": {
-            EXPERIMENT_NAME: {
+            EXPERIMENT: {
                 "description": (
-                    "Held-out test slice for dense-warehouse MAPF initial-solution scoring. "
-                    "Scores are computed from odd positions after sorting each "
-                    "method artifact by instance lower-bound difficulty and seed."
+                    "Dense-warehouse MAPF (80 agents, fixed 23x16 warehouse map) under a fixed "
+                    f"budget of {CPU_BUDGET_SEC} CPU-seconds per instance. soc_normalized = "
+                    "sum-of-costs / sum of shortest-path distances, averaged over all "
+                    "instances with failed instances at their worst value "
+                    f"(horizon {HORIZON} x agents / LB); success_rate = fraction of instances "
+                    "with a valid collision-free plan within budget."
                 ),
-                "slice": SLICE_NAME,
+                "slice": SLICE,
                 "results": results,
             }
         },
     }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, indent=2) + "\n")
+    tmp.replace(path)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--input",
-        default="/home/user/scoring/raw_lagat_results.json",
-        help="Method-produced raw result artifact to score.",
-    )
-    parser.add_argument(
-        "--output",
-        default="/home/user/scoring/scores_test.json",
-        help="Destination for held-out test-slice scores.",
-    )
-    parser.add_argument(
-        "--train-scores",
-        default="/home/user/scoring/scores_train.json",
-        help=(
-            "Train-slice score file used to force the test slice to score the "
-            "same method entries. If absent, all methods in --input are scored."
-        ),
-    )
-    args = parser.parse_args()
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
+    ap.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    ap.add_argument("--details", type=Path, default=DEFAULT_DETAILS)
+    ap.add_argument("--cache-dir", type=Path, default=None,
+                    help="maintainer runs only: reuse per-instance results")
+    ap.add_argument("--freeze-baselines", action="store_true",
+                    help="maintainer only: store the evaluated registry methods as frozen baselines")
+    ap.add_argument("--no-baselines", action="store_true")
+    ap.add_argument("--log-dir", type=Path, default=None, help="keep solver logs here")
+    args = ap.parse_args()
 
-    raw_path = Path(args.input)
-    if not raw_path.exists():
-        raise FileNotFoundError(
-            f"Missing method artifact {raw_path}. Run scripts/method.sh first."
-        )
+    args.output.unlink(missing_ok=True)
+    _become_subreaper()
+    data = None
+    names_for_failure = set(proposed_names_from_reference())
+    try:
+        data = load_instances()
+        baselines = {} if args.no_baselines else load_baselines(data)
+        entries, failed, notes = load_registry(args.registry, set(baselines))
+        names_for_failure |= set(entries) | set(failed) | set(baselines)
+        for note in notes:
+            print(f"[{SLICE}] {note}", flush=True)
+        if args.cache_dir is not None:
+            args.cache_dir.mkdir(parents=True, exist_ok=True)
+        logdir = args.log_dir or Path(tempfile.mkdtemp(prefix="mapf_eval_logs_"))
+        logdir.mkdir(parents=True, exist_ok=True)
 
-    train_scores_path = Path(args.train_scores)
-    scores = _build_scores(
-        json.loads(raw_path.read_text()),
-        _train_methods(train_scores_path),
-    )
-    output_path = Path(args.output)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(scores, indent=2) + "\n")
-    print(json.dumps(scores, indent=2))
+        results, details = {}, {}
+        for name, entry in entries.items():
+            try:
+                rows = run_method(name, entry, data, logdir, args.cache_dir)
+            except Exception as exc:
+                print(f"[{SLICE}] {name}: evaluation error {exc!r}; scored as failed", flush=True)
+                rows = []
+            results[name] = aggregate(rows, data)
+            details[name] = rows
+        # A failed run still gets its worst value: registry entries without a
+        # valid command, and the proposed method(s) named in reference.json if
+        # the registry no longer lists them, are written with worst values.
+        for name in sorted(set(failed) | (names_for_failure - set(entries) - set(baselines))):
+            if name not in results:
+                results[name] = worst_scores(data)
+                details[name] = []
+        if args.freeze_baselines:
+            frozen = json.loads(BASELINES_FILE.read_text()) if BASELINES_FILE.is_file() else {}
+            frozen.setdefault("methods", {})
+            for name, rows in details.items():
+                frozen["methods"][name] = {"rows": rows}
+            frozen["cpu_budget_sec"] = CPU_BUDGET_SEC
+            frozen["horizon"] = HORIZON
+            BASELINES_FILE.write_text(json.dumps(frozen, indent=1) + "\n")
+            print(f"[{SLICE}] froze baselines: {sorted(details)}", flush=True)
+        for name, rows in baselines.items():
+            results[name] = aggregate(rows, data)
+            details[name] = rows
+
+        meta = {
+            "slice": SLICE,
+            "num_instances": len(data["instances"]),
+            "num_agents": data["num_agents"],
+            "cpu_budget_sec": CPU_BUDGET_SEC,
+            "horizon": HORIZON,
+            "frozen_baselines": sorted(baselines),
+            "solved": {n: sum(1 for r in rows if r.get("success")) for n, rows in details.items()},
+            "notes": notes,
+        }
+        write_scores(args.output, results, meta)
+        args.details.parent.mkdir(parents=True, exist_ok=True)
+        args.details.write_text(json.dumps({"meta": meta, "rows": details}, indent=1) + "\n")
+        print(json.dumps(results, indent=2))
+        return 0
+    except Exception:
+        traceback.print_exc()
+        worst = worst_scores(data)
+        write_scores(args.output, {n: dict(worst) for n in sorted(names_for_failure)},
+                     {"slice": SLICE, "error": "evaluator failed; all methods scored as failed"})
+        return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

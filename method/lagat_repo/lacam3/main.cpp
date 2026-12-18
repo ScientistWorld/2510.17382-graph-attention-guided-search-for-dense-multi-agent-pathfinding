@@ -77,6 +77,10 @@ int main(int argc, char *argv[])
   program.add_argument("--recursive-time-limit")
       .help("time limit (sec) of the recursive call")
       .default_value(std::string("1"));
+  program.add_argument("--cpu-clock")
+      .help("[gym patch] measure the time limit in process CPU time")
+      .default_value(false)
+      .implicit_value(true);
   program.add_argument("--checkpoints-duration")
       .help("for recording")
       .default_value(std::string("5"));
@@ -133,6 +137,7 @@ int main(int argc, char *argv[])
       std::stof(program.get<std::string>("checkpoints-duration")) * 1000;
 
   // solve
+  Deadline::USE_CPU_CLOCK = program.get<bool>("cpu-clock");  // [gym patch]
   const auto deadline = Deadline(time_limit_sec * 1000);
   const auto solution = solve(ins, verbose - 1, &deadline, seed);
   const auto comp_time_ms = deadline.elapsed_ms();

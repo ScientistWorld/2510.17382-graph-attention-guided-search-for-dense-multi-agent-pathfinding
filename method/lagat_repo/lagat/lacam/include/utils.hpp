@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <ctime>
 #include <climits>
 #include <filesystem>
 #include <fstream>
@@ -32,6 +33,12 @@ using Time = std::chrono::steady_clock;
 struct Deadline {
   const Time::time_point t_s;
   const double time_limit_ms;
+  // [gym patch] process-CPU-time clock origin (ms); used only when USE_CPU_CLOCK.
+  // With USE_CPU_CLOCK the deadline counts CPU time of the whole process (all
+  // threads) instead of wall-clock time, so the result does not depend on how
+  // loaded the machine is.
+  const double cpu_s_ms;
+  static bool USE_CPU_CLOCK;
 
   Deadline(double _time_limit_ms = 0);
   double elapsed_ms() const;

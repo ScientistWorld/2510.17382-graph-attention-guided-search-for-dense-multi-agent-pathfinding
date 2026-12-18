@@ -1,0 +1,49 @@
+{
+  "_doc": "Reference method with other solver seeds (noise estimate).",
+  "LaGAT-seed1": {
+    "description": "reference, solver seed 1",
+    "prepare": [
+      "bash",
+      "method/solvers/build.sh"
+    ],
+    "command": [
+      "bash",
+      "method/solvers/lagat.sh",
+      "{map}",
+      "{scen}",
+      "{num_agents}",
+      "{output}",
+      "{cpu_budget}",
+      "--sampling",
+      "deterministic",
+      "--seed",
+      "1",
+      "--lns",
+      "--plns_num_refiners",
+      "1"
+    ]
+  },
+  "LaGAT-seed2": {
+    "description": "reference, solver seed 2",
+    "prepare": [
+      "bash",
+      "method/solvers/build.sh"
+    ],
+    "command": [
+      "bash",
+      "method/solvers/lagat.sh",
+      "{map}",
+      "{scen}",
+      "{num_agents}",
+      "{output}",
+      "{cpu_budget}",
+      "--sampling",
+      "deterministic",
+      "--seed",
+      "2",
+      "--lns",
+      "--plns_num_refiners",
+      "1"
+    ]
+  }
+}

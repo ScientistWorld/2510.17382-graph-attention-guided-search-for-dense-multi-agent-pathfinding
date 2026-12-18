@@ -219,3 +219,6 @@ python_wheels/
 *.bundle
 *.bundle.lock
 core.[0-9]*
+# gym planner builds (method/solvers/build.sh)
+build_gym/
+method/solvers/.no_model

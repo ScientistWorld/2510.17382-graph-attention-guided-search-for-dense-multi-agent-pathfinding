@@ -1,15 +1,11 @@
 #!/bin/bash
-# End-to-end compact reproduction of the LaGAT core claim.
+# End-to-end reproduction of the gym's stored scores: build the planners, freeze the
+# baselines, then score the registered solvers (the paper's method, LaGAT) on the
+# train slice and on the hidden test slice. The reference run must be the only
+# workload on the machine (the budget is CPU time, but cache contention still matters).
 set -euo pipefail
-cd /home/user
-
-if [ "$#" -eq 0 ]; then
-  bash /home/user/scripts/method.sh \
-    --num-samples 8 \
-    --num-agents 80 \
-    --time-limit 10 \
-    --max-episode-steps 768
-else
-  bash /home/user/scripts/method.sh "$@"
-fi
-bash /home/user/scripts/evaluate.sh
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+bash scripts/method.sh
+bash scripts/baseline.sh
+bash scripts/evaluate.sh
+bash scripts/evaluate_test.sh

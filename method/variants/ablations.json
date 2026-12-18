@@ -1,0 +1,53 @@
+{
+  "_doc": "Weaker variants from the paper's ablation study (Sec. 4.3), each with the same LNS refinement and budget as the reference.",
+  "LaGAT-noDD": {
+    "description": "LaGAT + LNS without deadlock detection",
+    "prepare": [
+      "bash",
+      "method/solvers/build.sh"
+    ],
+    "command": [
+      "bash",
+      "method/solvers/lagat.sh",
+      "{map}",
+      "{scen}",
+      "{num_agents}",
+      "{output}",
+      "{cpu_budget}",
+      "--sampling",
+      "deterministic",
+      "--seed",
+      "0",
+      "--lns",
+      "--plns_num_refiners",
+      "1",
+      "--no_dd"
+    ]
+  },
+  "LaCAM-noGuidance": {
+    "description": "LaCAM with default (non-learned) PIBT preferences + LNS: LaGAT without neural guidance",
+    "prepare": [
+      "bash",
+      "method/solvers/build.sh"
+    ],
+    "command": [
+      "bash",
+      "method/solvers/lagat.sh",
+      "{map}",
+      "{scen}",
+      "{num_agents}",
+      "{output}",
+      "{cpu_budget}",
+      "--sampling",
+      "deterministic",
+      "--seed",
+      "0",
+      "--lns",
+      "--plns_num_refiners",
+      "1"
+    ],
+    "env": {
+      "LAGAT_MODEL": "none"
+    }
+  }
+}

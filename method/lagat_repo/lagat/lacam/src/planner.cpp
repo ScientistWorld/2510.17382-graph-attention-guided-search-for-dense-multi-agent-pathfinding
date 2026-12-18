@@ -13,6 +13,16 @@ Solution solve(const Instance &ins, int verbose, const Deadline *deadline,
   auto solution = lacam.solve();
   if (solution.empty() || !LNS::ON) return solution;
 
+  // [gym patch] with a single refiner, run LNS sequentially in this thread.
+  // PLNS with one refiner runs the same LNS steps in a worker thread while the
+  // calling thread busy-polls it, which burns a second core of CPU time; under
+  // a CPU-time budget that halves the useful refinement time.
+  if (PLNS::NUM_REFINERS <= 1) {
+    info(1, "use sequential lns");
+    auto refiner = LNS(&ins, &D, solution, deadline, seed, verbose);
+    return refiner.refine();
+  }
+
   // lns refinement
   info(1, "use lns");
   auto refiner = PLNS(&ins, &D, solution, deadline, verbose);
