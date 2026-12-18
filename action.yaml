@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hardening job 3 (final, CPU only): scripts/reproduce.sh alone and serially from a fresh build (build runs inside the evaluator's prepare step under the new 600 CPU-s allowance): re-freeze lacam3 baselines, official train and test scores of the reference. Then seeds 1-2 of the train-selected better variant on test and the compute-in-prepare shortcut through the test evaluator."
+notes: "Hardening job 4 (CPU only): reference alone from the final code (official train/test scores; frozen lacam3 rows from job 3 kept), then round-2 LNS-neighbourhood candidates on train (pre-registered pick), the pick with seeds 0-2 and reference seeds 3-4 on test, to establish whether a better variant beats the reference by more than seed noise."
