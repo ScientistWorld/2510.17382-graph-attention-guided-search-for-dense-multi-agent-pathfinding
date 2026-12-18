@@ -25,20 +25,20 @@
     "soc": 1521,
     "soc_normalized": 1.304459691252144,
     "makespan": 34,
-    "cpu_sec": 27.385,
+    "cpu_sec": 27.457,
     "status": "ok",
-    "wall_sec": 28.872
+    "wall_sec": 45.173
    },
    {
     "id": "train_001",
     "lb": 1251,
     "success": true,
-    "soc": 1671,
-    "soc_normalized": 1.3357314148681054,
-    "makespan": 38,
-    "cpu_sec": 26.875,
+    "soc": 1691,
+    "soc_normalized": 1.35171862509992,
+    "makespan": 41,
+    "cpu_sec": 27.315,
     "status": "ok",
-    "wall_sec": 27.578
+    "wall_sec": 42.885
    },
    {
     "id": "train_002",
@@ -47,9 +47,9 @@
     "soc": 1548,
     "soc_normalized": 1.3687002652519893,
     "makespan": 38,
-    "cpu_sec": 26.976,
+    "cpu_sec": 26.826,
     "status": "ok",
-    "wall_sec": 27.063
+    "wall_sec": 46.371
    },
    {
     "id": "train_003",
@@ -58,9 +58,9 @@
     "soc": 1550,
     "soc_normalized": 1.3202725724020443,
     "makespan": 40,
-    "cpu_sec": 27.464,
+    "cpu_sec": 26.866,
     "status": "ok",
-    "wall_sec": 27.031
+    "wall_sec": 50.904
    },
    {
     "id": "train_004",
@@ -69,9 +69,9 @@
     "soc": 1495,
     "soc_normalized": 1.3396057347670252,
     "makespan": 35,
-    "cpu_sec": 27.26,
+    "cpu_sec": 26.834,
     "status": "ok",
-    "wall_sec": 27.218
+    "wall_sec": 50.497
    },
    {
     "id": "train_005",
@@ -80,9 +80,9 @@
     "soc": 1594,
     "soc_normalized": 1.3542905692438403,
     "makespan": 35,
-    "cpu_sec": 27.007,
+    "cpu_sec": 26.917,
     "status": "ok",
-    "wall_sec": 27.181
+    "wall_sec": 45.673
    },
    {
     "id": "train_006",
@@ -91,9 +91,9 @@
     "soc": 1735,
     "soc_normalized": 1.4303380049464138,
     "makespan": 37,
-    "cpu_sec": 27.073,
+    "cpu_sec": 27.177,
     "status": "ok",
-    "wall_sec": 27.135
+    "wall_sec": 45.165
    },
    {
     "id": "train_007",
@@ -102,9 +102,9 @@
     "soc": 1523,
     "soc_normalized": 1.3072961373390557,
     "makespan": 36,
-    "cpu_sec": 27.337,
+    "cpu_sec": 27.188,
     "status": "ok",
-    "wall_sec": 27.054
+    "wall_sec": 43.403
    },
    {
     "id": "train_008",
@@ -113,9 +113,9 @@
     "soc": 1539,
     "soc_normalized": 1.3839928057553956,
     "makespan": 36,
-    "cpu_sec": 27.223,
+    "cpu_sec": 26.84,
     "status": "ok",
-    "wall_sec": 28.312
+    "wall_sec": 37.964
    },
    {
     "id": "train_009",
@@ -124,9 +124,9 @@
     "soc": 1594,
     "soc_normalized": 1.3670668953687821,
     "makespan": 39,
-    "cpu_sec": 27.124,
+    "cpu_sec": 26.895,
     "status": "ok",
-    "wall_sec": 37.13
+    "wall_sec": 39.761
    },
    {
     "id": "train_010",
@@ -135,9 +135,9 @@
     "soc": 1631,
     "soc_normalized": 1.3260162601626015,
     "makespan": 37,
-    "cpu_sec": 26.828,
+    "cpu_sec": 27.281,
     "status": "ok",
-    "wall_sec": 45.171
+    "wall_sec": 40.917
    },
    {
     "id": "train_011",
@@ -146,9 +146,9 @@
     "soc": 1540,
     "soc_normalized": 1.3321799307958477,
     "makespan": 44,
-    "cpu_sec": 26.97,
+    "cpu_sec": 27.457,
     "status": "ok",
-    "wall_sec": 37.298
+    "wall_sec": 31.104
    },
    {
     "id": "train_012",
@@ -157,9 +157,9 @@
     "soc": 1735,
     "soc_normalized": 1.4327002477291495,
     "makespan": 42,
-    "cpu_sec": 26.917,
+    "cpu_sec": 27.051,
     "status": "ok",
-    "wall_sec": 41.634
+    "wall_sec": 30.369
    },
    {
     "id": "train_013",
@@ -168,9 +168,9 @@
     "soc": 1659,
     "soc_normalized": 1.4095157179269329,
     "makespan": 47,
-    "cpu_sec": 26.925,
+    "cpu_sec": 27.034,
     "status": "ok",
-    "wall_sec": 40.76
+    "wall_sec": 29.18
    },
    {
     "id": "train_014",
@@ -179,9 +179,9 @@
     "soc": 1570,
     "soc_normalized": 1.319327731092437,
     "makespan": 44,
-    "cpu_sec": 27.318,
+    "cpu_sec": 26.994,
     "status": "ok",
-    "wall_sec": 45.54
+    "wall_sec": 30.882
    },
    {
     "id": "train_015",
@@ -190,9 +190,9 @@
     "soc": 1618,
     "soc_normalized": 1.3154471544715447,
     "makespan": 34,
-    "cpu_sec": 27.025,
+    "cpu_sec": 27.269,
     "status": "ok",
-    "wall_sec": 47.254
+    "wall_sec": 29.273
    }
   ],
   "LaCAM3": [

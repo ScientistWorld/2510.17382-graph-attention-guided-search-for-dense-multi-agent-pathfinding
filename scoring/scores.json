@@ -22,7 +22,7 @@
       "slice": "train",
       "results": {
         "LaGAT": {
-          "soc_normalized": 1.3529338208358317,
+          "soc_normalized": 1.35393302147532,
           "success_rate": 1.0
         },
         "LaCAM3": {

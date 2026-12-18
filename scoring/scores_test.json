@@ -22,7 +22,7 @@
       "slice": "test",
       "results": {
         "LaGAT": {
-          "soc_normalized": 1.3920678376229985,
+          "soc_normalized": 1.3915106314881651,
           "success_rate": 1.0
         },
         "LaCAM3": {
