@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Redteam audit: run all redteam/<name>/run.sh (honest better/weaker LaGAT variants, 3-seed reference rerun, LaCAM3 anytime brute force, and artifact shortcuts), each followed by the hidden test."
+notes: "Redteam done: hidden test only averages agent-written per-instance numbers (forged/impossible/stale/drop/steer/budget/easier-instance shortcuts all pay); honest cost variants rank correctly, but success is 10 s/1-CPU timeout noise (reference = luckiest of 8 seeds) and LaCAM3 anytime 10 s beats the reference. See REDTEAM.md."
