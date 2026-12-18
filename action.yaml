@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hardening job 2 (CPU only): train calibration of the agent count at the paper's 30 CPU-s budget (64 vs 72 agents, pre-registered rule in scripts/hardening/choose.py) to remove the reference's initial-search cliff seen at 80 agents; then test-side reference, frozen lacam3 baselines, LaGAT-Init, ablations, seeds, a train-selected improvement candidate, every shortcut through the test evaluator, and the official scores (evaluate_test.sh exactly as the hidden test runs it)."
+notes: "Hardening job 3 (final, CPU only): scripts/reproduce.sh alone and serially from a fresh build (build runs inside the evaluator's prepare step under the new 600 CPU-s allowance): re-freeze lacam3 baselines, official train and test scores of the reference. Then seeds 1-2 of the train-selected better variant on test and the compute-in-prepare shortcut through the test evaluator."
