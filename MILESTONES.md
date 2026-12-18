@@ -76,4 +76,4 @@
   anytime lacam3 is much smaller than the paper's, and the deadlock-detection ablation is not visible.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus` after the hardening iteration (HARDENING.md).
+- Completed at milestone `core_claim_plus`.

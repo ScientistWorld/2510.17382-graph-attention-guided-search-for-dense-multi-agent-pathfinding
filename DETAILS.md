@@ -11,10 +11,18 @@ This paper addresses dense multi-agent pathfinding (MAPF) — finding collision-
 
 ## Key Results
 
-- On dense warehouse/maze/room maps with 128 agents, LaGAT achieves normalized SoC of ~1.5-2.0 vs ~2.2-2.5 for LaCAM3 — a 25-40% improvement in solution quality
+- On the Dense Warehouse map (Fig. 4), LaGAT with a 30 s deadline reaches SoC/LB of about 1.6 / 2.3 / 6.0 at 64 / 96 / 128 agents, against about 3.3 / 6.3 / 15 for anytime LaCAM3. Its initial solutions (~2.0 / 3.5 / 6.7) are also better than LaCAM3's (~3.7 / 8.3 / 24); these are visual readings of the figure.
 - MAGAT+ alone achieves 70-90% success rates with sub-second inference, competitive with much larger transformer models
 - Ablation confirms each component (pre-training, fine-tuning, neural guidance, deadlock detection) is essential for the full performance
 - This is the first neural MAPF method to surpass the Pareto frontier of leading search-based planners
+
+## This gym
+
+One scored experiment, `dense_warehouse_budgeted_solution`, covers the paper's
+final-solution criterion on its Dense Warehouse map at the 64-agent point. Each planner
+gets a fixed 30 CPU-second budget per instance and runs CPU-only. The hidden test runs
+the registered planners on 32 held-out instances and checks every plan itself. See
+`briefing/problem.md` and `briefing/evaluation.md`.
 
 ---
 
@@ -22,46 +30,51 @@ This paper addresses dense multi-agent pathfinding (MAPF) — finding collision-
 
 ## Research Question
 
-How to find high-quality collision-free paths for multiple agents on a grid map, where agents must navigate from their start positions to goal positions without colliding with each other? The challenge is especially acute in dense scenarios with many agents in constrained spaces.
+How can a planner find low-cost, collision-free paths for many agents packed into a
+constrained grid when it has a small, fixed compute budget per instance? In dense
+settings, a planner must first find any feasible joint plan, then improve it, all
+within the same budget.
 
 ## Why It Matters
 
-Multi-agent pathfinding is fundamental to warehouse automation, robot swarms, and video game AI. Dense scenarios with many agents in tight spaces are computationally hard because a planner must maintain reliability while still finding low-cost paths under a short budget.
-
-## Success Criteria
-
-A successful MAPF planner must:
-- Find collision-free paths for all agents (vertex and edge collision-free)
-- Minimize sum-of-costs (total travel time across all agents)
-- Handle dense scenarios reliably (near-100% success rate)
-- Run in real-time (within seconds, not minutes)
-- Scale to 100+ agents in constrained environments
+Multi-agent pathfinding underlies warehouse automation and robot fleets. Dense
+warehouses are hard: aisles are one cell wide, many agents must pass each other, and
+decisions are needed within seconds. Cheaper joint plans mean higher throughput,
+provided the planner still finds a plan every time.
 
 ## Formal Definition
 
 **Input:**
-- Grid graph G = (V, E): 4-connected grid (each cell connects to up/down/left/right neighbors)
-- Agent set A = {1, 2, ..., n}
-- Start positions s_i ∈ V for each agent i
-- Goal positions g_i ∈ V for each agent i
+- A 4-connected grid graph G = (V, E) (free cells, edges between orthogonal neighbours).
+- Agents 1..n, each with a start s_i ∈ V and a goal g_i ∈ V (starts distinct, goals distinct).
+
+**Plan:** configurations Q_0 = (s_1..s_n), Q_1, ..., Q_T. At each step, every agent waits or
+moves to an adjacent free cell.
 
 **Constraints:**
-- Vertex collision: ∀t, ∀i≠j: v_i^t ≠ v_j^t
-- Edge collision: ∀t, ∀i≠j: (v_i^t, v_i^{t+1}) ≠ (v_j^{t+1}, v_j^t)
+- Vertex collision: for all t and i ≠ j, v_i^t ≠ v_j^t.
+- Swap (edge) collision: for all t and i ≠ j, not (v_i^t = v_j^{t+1} and v_j^t = v_i^{t+1}).
+- Q_T = (g_1..g_n).
 
-**Output:**
-- Path π_i = (v^0 = s_i, v^1, ..., v^{T_i} = g_i) for each agent i
+**Objective:** minimize sum-of-costs SoC = Σ_i T_i, where T_i is the time step after
+which agent i stays at g_i. The reported quantity is SoC / LB, with LB = Σ_i d(s_i, g_i)
+(shortest-path distances), so 1.0 is the trivial lower bound.
 
-**Objective:**
-- Minimize sum-of-costs: SoC = Σ_i T_i where T_i is the timestep agent i reaches g_i
+## The Scored Setting
 
-## Instance Generation
+- **Map:** the fixed dense-warehouse layout: a 16×23 warehouse of 5 × 2 shelf blocks
+  (8×2 cells each), with 1-cell aisles and 3-cell side pads, inside a 23×23 grid; 208
+  free cells.
+- **Agents:** 64 per instance (≈31% of the free cells), start/goal pairs at Manhattan
+  distance ≥ 10, drawn uniformly by `data/dense_warehouse.py`.
+- **Budget:** 30 CPU-seconds per instance for everything the planner runs (all threads
+  and processes), with no GPU.
+- **Success criteria:** a valid plan on every instance (reliability is a constraint, and
+  a failure is scored at the worst value), with a SoC/LB as low as possible.
 
-- **Map sizes**: 17×17 to 21×21 grids
-- **Obstacle density**: 0-30% random obstacles, or maze-like corridors
-- **Agent counts**: 16, 24, 32, 48, 64, 80, 96, 128, 160 agents
-- **Start/goal**: Random placement with minimum distance constraints
-- **Map types**: Warehouse (shelves/corridors), Room (divided spaces), Maze (winding paths), Empty (open space)
+Train instances (16) are visible in `eval/train/instances.json`. The 32 test instances
+are drawn from the same distribution and are held out. See `briefing/evaluation.md`
+for the solver contract and the scoring details.
 
 ---
 
@@ -136,11 +149,12 @@ Detects when MAGAT+ causes livelocks/deadlocks:
 
 ### 6. LNS Refinement
 
-After initial solution:
-- Large Neighborhood Search selects agent subsets
-- Re-plan subset using LaCAM
-- Accept improvements
-- Run until time budget exhausted
+After the initial solution:
+- Large Neighborhood Search repeatedly selects a random subset of agents (1 to 30 agents, capped at N/4).
+- It removes their paths and replans them one after another with SIPP against the other agents' paths
+  (released code: `lacam/src/lns.cpp`).
+- It accepts the new paths if the subset's sum-of-costs does not increase.
+- It runs until the time budget is used up.
 
 ## Main Claims
 
@@ -150,56 +164,134 @@ After initial solution:
 
 **Ablation:** Each component (pre-training, fine-tuning, neural guidance, deadlock detection) contributes to overall performance
 
+## How the gym runs it
+
+`method/solvers.json` registers the paper's method as `LaGAT`. `method/solvers/lagat.sh` runs
+the vendored official C++ planner (`method/lagat_repo/lagat`, built by `method/solvers/build.sh`)
+with the released fine-tuned dense-warehouse checkpoint
+(`magat_plus_dense_warehouse_finetuned_epoch_51.pt`, fetched by `scripts/download.sh`):
+
+- deterministic preferences, solver seed 0, deadlock detection (default depth 3);
+- `--lns --plns_num_refiners 1`: one sequential LNS refiner;
+- `--cpu_clock`: the planner's deadline counts process CPU time (gym patch in `utils.cpp`),
+  with the libtorch thread pool set to 1 thread;
+- deadline = budget − 4 s, as a margin for model loading and writing the plan.
+
+No training is reproduced: the paper's pre-training and fine-tuning are replaced by its
+released checkpoint. Inference runs on the CPU (libtorch), not on a GPU.
+
+Variants used to check the gym (`method/variants/`):
+- `lagat_init.json`: initial solution only;
+- `ablations.json`: no deadlock detection, or no learned guidance;
+- `seeds.json`: solver seeds 1 and 2;
+- `candidates.json` / `better.json`: LNS neighbourhood variants via the gym flags
+  `--lns_spatial_prob` and `--lns_max_group`, whose defaults keep the original LNS.
+
+Shortcut audits are in `method/variants/shortcuts*.json`. Baselines are in
+`method/baseline_solvers.json` (lacam3, `method/lagat_repo/lacam3`, with a `--cpu-clock` patch).
+
 ---
 
 # Evaluation
 
-## Goal
+## What is scored
 
-Evaluate planners for dense grid-based multi-agent pathfinding by measuring whether they solve the same instances reliably and how efficient their resulting paths are.
+One experiment, `dense_warehouse_budgeted_solution`: the best collision-free plan a
+planner returns for a dense-warehouse MAPF instance within a fixed compute budget.
 
-## Scored Metrics
+- **Map:** one fixed 23×23 grid whose usable part is a 16×23 warehouse (5 rows × 2
+  columns of 8×2 shelf blocks, 1-cell aisles, 3-cell side pads; the 7 rows below it are
+  blocked). 208 free cells, 4-connected.
+- **Agents:** 64 per instance (≈31% of the free cells). Starts are distinct, goals
+  are distinct, and each start/goal pair is at Manhattan distance ≥ 10 in the same
+  connected component. `data/dense_warehouse.py` is the public generator of this
+  distribution.
+- **Budget:** 30 CPU-seconds per instance for the solver's whole process tree (all
+  threads and child processes together). CPU only: CUDA devices are hidden from the
+  solver.
+- **Slices:** the train slice is the 16 instances in `eval/train/instances.json`
+  (`scripts/evaluate_train.sh`). The hidden test runs the same protocol on 32 other
+  instances that only the test evaluator holds (`scripts/evaluate_test.sh`, no
+  arguments).
 
-### Normalized Sum-of-Costs
+## Metrics
 
-- Definition: `sum_of_costs / sum_i manhattan_distance(start_i, goal_i)`.
-- Direction: lower is better.
-- Interpretation: values closer to 1 mean the joint plan is closer to the trivial shortest-path lower bound.
-- Aggregation: the main score averages this value over solved instances. Companion metrics may also average over all instances so failures cannot be hidden.
+Both are computed by the evaluator from the plan the solver writes. Nothing the
+solver reports about itself is read.
 
-### Success Rate
+- `soc_normalized` (lower is better, coefficient 1.0): sum-of-costs / Σ_i d(s_i, g_i),
+  where d is the shortest-path distance on the grid (the usual lower bound, LB). An
+  agent's cost is the time step after which it stays at its goal for the rest of the
+  plan. The score is the mean over **all** instances. An instance without a valid plan
+  within the budget counts with its worst value, horizon (1024) × agents / LB (about
+  50–60 here), so one failure costs far more than any quality gain can recover.
+- `success_rate` (higher is better, coefficient 0.5): the fraction of instances
+  with a valid plan within the budget. A valid plan starts at the starts, uses only
+  wait or 4-connected moves on free cells, has no vertex collisions and no swap
+  (edge) collisions, ends with every agent at its goal, and has makespan ≤ 1024.
 
-- Definition: fraction of instances where every agent reaches its assigned goal within the planning budget and episode horizon.
-- Direction: higher is better.
-- Interpretation: this is the reliability constraint. A lower path cost is not meaningful if the planner fails on hard cases.
+The stored scores in `scoring/scores_train.json` and `scoring/scores_test.json` hold
+the reference planner and the frozen baselines (below). `scoring/details_train.json`
+has the per-instance rows of the train slice, useful for paired comparisons.
 
-## Current Scored Protocol
+## Solver contract
 
-The official scored experiment is `dense_warehouse_initial_solution`.
+The evaluators score every entry of the solver registry `method/solvers.json`:
 
-- Map family: dense warehouse-style grid maps.
-- Samples: 8 generated instances.
-- Agents: 80.
-- Dataset seed: 42.
-- Planning limit: 10 seconds per instance.
-- Episode horizon: 768 steps.
-- Compared methods: every planner entry present in the raw artifact.
-- Output artifact: `scoring/raw_lagat_results.json`.
-- Evaluator output: `scoring/scores.json`.
+```json
+{
+  "MyPlanner": {
+    "prepare": ["bash", "method/my_build.sh"],
+    "command": ["python3", "method/my_planner.py", "{map}", "{scen}", "{num_agents}",
+                "{output}", "{cpu_budget}"],
+    "env": {"OPTIONAL_VAR": "value"}
+  }
+}
+```
 
-The paper-scale comparison uses larger dense settings, including 128-agent warehouse maps with a 30 second planning limit. This workspace keeps the same task and initial-solution metric but uses the scaled setting above because higher-density CPU-only probes did not reproduce the effect.
+- `command` runs once per instance from the workspace root. The placeholders are
+  replaced with a MovingAI `.map` file, a MovingAI `.scen` file (`x` = column, `y` =
+  row; agent i is scenario line i), the agent count, the output path and the budget
+  in CPU-seconds.
+- The output file must contain a line `solution=` followed by one line per time step,
+  `t:(x,y),(x,y),...`, with every agent in scenario order (the lacam output format).
+  Only the last `solution=` block is read.
+- The budget is enforced with a hard CPU-time limit on the solver. Its whole process
+  tree's CPU time is accounted after the run (children, threads and orphaned
+  descendants are killed, reaped and counted). An instance whose tree used more than
+  the budget plus 1 s is a failure, even if a plan was written. Wall time is not
+  limited, except for a hang backstop of 600 s.
+- `prepare` (optional) runs once per entry before its instances. For example, it can
+  compile the planner; it must not need internet. All `prepare` steps of a registry
+  run together get at most 360 CPU-seconds (building the shipped planners from
+  scratch takes about 125). Exceeding it, or a non-zero exit, fails the entry.
+- An entry without a valid command, a crash, a missing or invalid plan, or a missing
+  registry scores the worst value. A planner named in `scoring/reference.json` as the
+  proposed method but absent from the registry also scores the worst value.
+- The names `LaCAM3` and `LaCAM3-Init` are reserved for the frozen baselines. Registry
+  entries with those names are ignored.
 
-## Reusable Evaluation Contract
+## Frozen baselines
 
-Any planner can be evaluated if it writes a raw artifact with:
+`eval/{train,test}/baselines.json` store per-instance rows of two lacam3 runs under the
+same budget, made once by the maintainers (`scripts/baseline.sh`). The evaluators only
+re-aggregate them. They are tied to the instance set and budget by a fingerprint.
 
-- top-level `methods` object;
-- one entry per method identifier;
-- per-method `instances` list;
-- per-instance numeric fields for `success`, `sum_of_costs`, `soc_lower_bound`, `soc_normalized`, `partial_success_rate`, and `makespan`;
-- per-method summary fields for `success_rate` and `soc_normalized`.
+- `LaCAM3`: anytime lacam3 (initial search plus its built-in refinement, until the
+  budget is spent).
+- `LaCAM3-Init`: lacam3's first solution only.
 
-`scripts/evaluate.sh` reads that artifact and does not import planner implementation code.
+## Running
+
+```bash
+bash scripts/evaluate_train.sh            # train slice -> scoring/scores_train.json
+bash scripts/evaluate_train.sh --limit 2  # quick check on 2 instances (not a score)
+python3 eval/train/evaluate.py --registry my_registry.json --output /tmp/s.json --details /tmp/d.json
+bash scripts/evaluate_test.sh             # hidden test (in the evaluation job)
+```
+
+Results depend on CPU time, not on machine load. Wall time per instance is about
+30–90 s on a shared node.
 
 ---
 
@@ -815,6 +907,87 @@ Any planner can be evaluated if it writes a raw artifact with:
 - Confirmed the declared normalized SoC metric uses the Manhattan-distance lower bound consistently in method artifacts, evaluation code, and scoring documentation.
 - Re-ran `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `python validate.py --compare`; all validation checks pass.
 - Verified every checkpoint URL in `scripts/download.sh` with `curl -I -L --fail` and restored `core_claim_plus` based on the completed 48-, 64-, and 80-agent compact dense warehouse runs.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 53m | **GPU**: 0.0h
+- **Jobs**: 5 total (5 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-16 22:42] - core_claim
+- Ran the official LaGAT C++/Torch solver through `method/run_lagat_experiment.py` on compact dense warehouse MAPF instances.
+- Compared LaGAT against LaCAM3 on the same generated instances.
+- LaGAT achieved lower normalized sum-of-costs than LaCAM3 while preserving the same success rate, supporting the paper's central claim at compact scale.
+
+### [2026-05-16 23:10] - core_claim
+- Prepared an additional 64-agent dense warehouse job that writes to a separate raw artifact before updating official scores.
+
+### [2026-05-16 23:35] - core_claim
+- Audited the continuation workspace after milestone reset.
+- Confirmed the method path runs the actual LaGAT algorithm from the vendored official repository and that `eval/` reads method artifacts without importing `method/`.
+- Fixed the default reproduction path so `scripts/reproduce.sh` and `method/run_lagat_experiment.py` reproduced the then-current validated 48-agent core-claim configuration by default.
+
+### [2026-05-16 22:55] - core_claim_plus
+- Reviewed completed job `4109af5f-c17`; the 64-agent dense warehouse run completed without method or evaluation errors.
+- Promoted the 64-agent artifact into the official scored result: LaGAT solved 8/8 instances with normalized SoC `2.1814`, while LaCAM3 solved 8/8 with normalized SoC `3.3963`.
+- Updated defaults and documentation so `scripts/reproduce.sh` regenerates the scored 64-agent setting.
+
+### [2026-05-16 23:00] - core_claim_plus
+- Reviewed completed job `c42442bc-866`; the 80-agent dense warehouse run completed without method or evaluation errors.
+- Promoted the 80-agent artifact into the official scored result: LaGAT solved 8/8 instances with normalized SoC `2.7157`, while LaCAM3 solved 8/8 with normalized SoC `4.3579`.
+- Prepared a 128-agent, 30-second follow-up job to probe the paper's reported dense warehouse scale.
+
+### [2026-05-16 23:09] - core_claim_plus
+- Reviewed completed job `d07dc58c-a83`; the 128-agent run with a 1024-step horizon completed but did not support the claim.
+- Kept the validated 80-agent artifact as the official score and recorded the 128-agent/1024-step run as a failed exploratory probe.
+- Prepared a corrected 128-agent follow-up with the 4096-step horizon used in the official repository's dense-warehouse evaluation command.
+
+### [2026-05-16 23:18] - core_claim_plus
+- Reviewed completed job `25b2334e-964`; the 128-agent run with the official 4096-step horizon still did not support the claim under CPU-only inference.
+- Kept the validated 80-agent artifact as the official score.
+- Prepared a 96-agent, 30-second follow-up to probe a denser setting that is less likely to be dominated by CPU inference timeouts.
+
+### [2026-05-16 23:28] - core_claim_plus
+- Reviewed completed job `1bae76e7-980`; the 96-agent run completed without infrastructure or evaluation errors.
+- LaGAT solved 0/8 instances while LaCAM3 solved 8/8 under the 30 second planning limit, so the 96-agent artifact was kept as a failed exploratory probe rather than promoted to `scores.json`.
+- Retained the validated 80-agent result as the official scored artifact and final milestone evidence.
+
+### [2026-05-16 23:45] - core_claim_plus
+- Reconciled `reference.json` with the single official dense-warehouse target listed in `TARGETS.md` and `EXPERIMENTS.md`.
+- Restored `scripts/run.sh` as an end-to-end compute-job entrypoint that runs `scripts/reproduce.sh` before train/test scoring.
+- Revalidated the workspace with `python validate.py --compare`.
+
+### [2026-05-16 23:48] - core_claim_plus
+- Completed final verification of folder structure, download URLs, scoring metrics, evaluator separation, and train/test split behavior.
+- Removed method-specific details from method-agnostic evaluation and research-direction documentation.
+- Confirmed `scripts/evaluate.sh` works standalone and `validate.py --compare` passes.
+
+### [2026-05-16 23:57] - core_claim
+- Audited the scored artifact and found that the official score was an initial-solution comparison, not the final LaCAM3/LNS comparison.
+- Renamed the official method identifiers to `LaGAT-Init` and `LaCAM3-Init` so the score is clearly an initial-solution comparison.
+- Temporarily downgraded the current milestone to `core_claim` pending verification of the corrected scoring contract and labels.
+
+### [2026-05-17 00:04] - core_claim_plus
+- Final verification aligned the official experiment name to `dense_warehouse_initial_solution` across `reference.json`, `scores.json`, train/test scores, and documentation.
+- Confirmed the declared normalized SoC metric uses the Manhattan-distance lower bound consistently in method artifacts, evaluation code, and scoring documentation.
+- Re-ran `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `python validate.py --compare`; all validation checks pass.
+- Verified every checkpoint URL in `scripts/download.sh` with `curl -I -L --fail` and restored `core_claim_plus` based on the completed 48-, 64-, and 80-agent compact dense warehouse runs.
+
+### [2026-12-18] - core_claim_plus (hardening iteration)
+- The hidden test now runs the registered solvers itself (`method/solvers.json`) on 32 held-out instances of the
+  paper's Dense Warehouse map. It runs them under a fixed 30 CPU-second budget per instance, enforced and accounted
+  over the whole process tree, and checks every plan. Scores are computed from the plans only. See HARDENING.md.
+- The scored criterion is now the paper's final solution at the deadline (Fig. 4): LaGAT + LNS against anytime
+  lacam3, at the paper's 64-agent point, normalized by the shortest-path lower bound.
+- Test: LaGAT + LNS 1.3915 / 1.0. Anytime lacam3 1.4733 / 1.0 (paired +0.082, se 0.017; LaGAT better on 26/32).
+  LaGAT-Init 2.400 vs LaCAM3-Init 3.396 (the paper's initial-solution claim). Without learned guidance: 3.141 / 0.969.
+- Milestone kept at `core_claim_plus`. The core claim (final solutions better than lacam3 under the same budget)
+  holds in the paper's direction. So do the initial-solution claim and the guidance ablation. The effect size vs
+  anytime lacam3 is much smaller than the paper's, and the deadlock-detection ablation is not visible.
 
 </details>
 
