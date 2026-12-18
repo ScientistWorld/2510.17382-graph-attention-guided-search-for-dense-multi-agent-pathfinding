@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hardening job 1 (train slice, CPU only): build patched planners; run the reference LaGAT+LNS alone under the new 30 CPU-s budget evaluator; freeze lacam3 baselines; ablations, spatial-LNS candidate, seed reruns, budget-shortcut smoke test."
+notes: "Hardening job 2 (CPU only): train calibration of the agent count at the paper's 30 CPU-s budget (64 vs 72 agents, pre-registered rule in scripts/hardening/choose.py) to remove the reference's initial-search cliff seen at 80 agents; then test-side reference, frozen lacam3 baselines, LaGAT-Init, ablations, seeds, a train-selected improvement candidate, every shortcut through the test evaluator, and the official scores (evaluate_test.sh exactly as the hidden test runs it)."
