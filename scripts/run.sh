@@ -1,6 +1,13 @@
 #!/bin/bash
-# TEMPORARY (redteam iteration): run every redteam/<name>/run.sh.
-# Restored to the gym's own run.sh with git at the end of the audit.
-set -uo pipefail
+# Compute-job entrypoint: run the compact LaGAT reproduction and score it.
+set -euo pipefail
 cd /home/user
-bash /home/user/redteam/run_all.sh
+
+echo "=== Run LaGAT reproduction ==="
+bash /home/user/scripts/reproduce.sh
+
+echo "=== Score visible train slice ==="
+bash /home/user/scripts/evaluate_train.sh
+
+echo "=== Score held-out test slice ==="
+bash /home/user/scripts/evaluate_test.sh
