@@ -1,0 +1,18 @@
+{
+  "_meta": {
+    "slice": "train",
+    "error": "evaluator failed; all methods scored as failed"
+  },
+  "experiments": {
+    "dense_warehouse_budgeted_solution": {
+      "description": "Dense-warehouse MAPF (80 agents, fixed 23x16 warehouse map) under a fixed budget of 30 CPU-seconds per instance. soc_normalized = sum-of-costs / sum of shortest-path distances, averaged over all instances with failed instances at their worst value (horizon 1024 x agents / LB); success_rate = fraction of instances with a valid collision-free plan within budget.",
+      "slice": "train",
+      "results": {
+        "LaGAT": {
+          "soc_normalized": 55.783159344401774,
+          "success_rate": 0.0
+        }
+      }
+    }
+  }
+}
